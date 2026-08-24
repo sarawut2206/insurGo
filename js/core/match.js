@@ -7,6 +7,7 @@
  */
 
 import { PLANS, PARTNERS } from '../data/plans.js';
+import { matchPlansRemote, fetchCatalog, cloud } from './api.js';
 import { TRANSPORT_BY_KEY } from '../data/activities.js';
 import { activityProfile } from './nlu.js';
 
@@ -165,4 +166,75 @@ export function matchPlans(trip) {
 
   matched.sort((a, b) => b.score - a.score);
   return { matched, excluded };
+}
+
+
+/* ═══════════ เลือกแหล่งที่จับคู่ ═══════════
+ * ลำดับที่พยายาม:
+ *   1. Edge Function บนเซิร์ฟเวอร์ — น้ำหนักคะแนนไม่เปิดเผย และแค็ตตาล็อกเป็นข้อมูลล่าสุด
+ *   2. ตัวจับคู่ในเครื่อง — ใช้เมื่อออฟไลน์หรือเซิร์ฟเวอร์ไม่ตอบ
+ *
+ * ผู้ใช้ต้องรู้เสมอว่าผลมาจากไหน จึงคืนค่า source กลับไปด้วย
+ */
+export async function matchPlansSmart(trip) {
+  const profile = activityProfile(trip.activities, trip.custom);
+
+  try {
+    const data = await matchPlansRemote({
+      people: trip.people,
+      days: trip.days,
+      abroad: !!trip.abroad,
+      transport: trip.transport || '',
+      profile
+    });
+
+    const matched = (data.matched ?? []).map(m => ({
+      plan: {
+        id: m.planId, name: m.name, type: m.type, rate: m.rate,
+        sums: m.benefits, excludes: m.exclusions
+      },
+      partner: m.partner,
+      score: m.score,
+      reasons: m.reasons,
+      warning: m.warning,
+      total: m.total,
+      breakdown: m.breakdown
+    }));
+
+    return { matched, excluded: data.excluded ?? [], source: 'server', engine: data.engine };
+  } catch (e) {
+    const local = matchPlans(trip);
+    return {
+      ...local,
+      source: 'local',
+      reason: e.name === 'AbortError' ? 'เซิร์ฟเวอร์ตอบช้าเกินไป' : (e.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')
+    };
+  }
+}
+
+/* ซิงก์แค็ตตาล็อกจากเซิร์ฟเวอร์มาไว้ในเครื่อง
+   เพื่อให้ตอนออฟไลน์ยังใช้ข้อมูลล่าสุดที่เคยดึงมาได้ */
+export async function syncCatalog() {
+  try {
+    const plans = await fetchCatalog();
+    if (!plans.length) return false;
+    PLANS.length = 0;
+    plans.forEach(p => {
+      PARTNERS[p.partner.id] = { name: p.partner.name, tone: p.partner.tone };
+      PLANS.push({
+        id: p.id, partner: p.partner.id, name: p.name, type: p.type, rate: p.rate,
+        fit: {
+          abroad: p.fit.abroad,
+          transport: p.fit.transport,
+          minPeople: p.fit.min_people,
+          needsExtreme: p.fit.needs_extreme
+        },
+        sums: p.sums,
+        excludes: p.excludes
+      });
+    });
+    return true;
+  } catch {
+    return false;   // ใช้แค็ตตาล็อกที่ฝังมากับแอปต่อไป
+  }
 }

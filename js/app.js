@@ -15,6 +15,8 @@ import {
 import { initHome, renderAnalysis, restoreTrip } from './screens/trip.js';
 import { renderPlans, renderCheckout, renderPolicy, initCheckout } from './screens/quote.js';
 import { renderAccount, renderInsurers, renderB2B } from './screens/info.js';
+import { ensureSession, cloud } from './core/api.js';
+import { syncCatalog } from './core/match.js';
 
 /* ─────────── ลงทะเบียนหน้าจอ ───────────
  * title ใช้ประกาศให้โปรแกรมอ่านหน้าจอทราบเมื่อเปลี่ยนหน้า
@@ -106,6 +108,17 @@ function boot() {
   if (store.state.policies.length) renderPolicy();
 
   router.init('home');
+
+  /* เชื่อมต่อคลาวด์แบบเบื้องหลัง — แอปใช้งานได้เต็มรูปแบบก่อนที่จะเชื่อมต่อเสร็จ
+     นี่คือเหตุผลที่ยังเก็บ engine และแค็ตตาล็อกไว้ในเครื่องด้วย */
+  ensureSession()
+    .then(() => syncCatalog())
+    .then(ok => {
+      log(`เชื่อมคลาวด์: ${cloud.signedIn ? 'ล็อกอินแล้ว' : 'ไม่ได้ล็อกอิน'}` +
+          `${ok ? ' · ซิงก์แค็ตตาล็อกแล้ว' : ''}` +
+          `${cloud.reason ? ' · ' + cloud.reason : ''}`);
+    })
+    .catch(() => { /* ออฟไลน์ — ใช้ข้อมูลในเครื่องต่อไป */ });
 
   // ปรับสีแถบสถานะของระบบให้เข้ากับธีม แล้วปิดหน้าจอเปิดแอป
   const dark = matchMedia('(prefers-color-scheme: dark)');

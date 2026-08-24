@@ -4,7 +4,8 @@ import { $, $$, esc, baht, toast } from '../core/ui.js';
 import { go } from '../core/router.js';
 import { haptic, share } from '../core/native.js';
 import { store, log, timestamp } from '../core/store.js';
-import { matchPlans } from '../core/match.js';
+import { matchPlansSmart } from '../core/match.js';
+import { savePolicy, saveTrip, cloud } from '../core/api.js';
 import { PLANS } from '../data/plans.js';
 import { TRANSPORT_BY_KEY } from '../data/activities.js';
 import { syncBeforeMatch, getTrip } from './trip.js';
@@ -20,17 +21,28 @@ const tripLine = trip => [
 ].filter(Boolean).join(' · ');
 
 /* ═══════════ หน้าเทียบแผน ═══════════ */
-export function renderPlans() {
+export async function renderPlans() {
   const trip = syncBeforeMatch();
   if (!trip) { go('home'); return; }
 
-  result = matchPlans(trip);
-  log(`จับคู่แผน: พบ ${result.matched.length} แผน คัดออก ${result.excluded.length}`);
+  // แสดงสถานะระหว่างรอเซิร์ฟเวอร์ ไม่ปล่อยให้หน้าจอว่าง
+  $('#plans-body').innerHTML = `
+    <div class="trip-summary">${esc(tripLine(trip))}</div>
+    <div class="empty"><span class="empty-mark">🔎</span>กำลังค้นหาความคุ้มครองที่เหมาะ…</div>`;
+
+  result = await matchPlansSmart(trip);
+  log(`จับคู่แผน (${result.source === 'server' ? 'เซิร์ฟเวอร์' : 'ในเครื่อง'}): ` +
+      `พบ ${result.matched.length} แผน คัดออก ${result.excluded.length}`);
 
   const { matched, excluded } = result;
 
+  const sourceNote = result.source === 'server'
+    ? `<div class="source-tag" data-source="server">☁️ จับคู่จากเซิร์ฟเวอร์ · แค็ตตาล็อกล่าสุด</div>`
+    : `<div class="source-tag" data-source="local">📴 จับคู่ในเครื่อง${result.reason ? ' — ' + esc(result.reason) : ''}</div>`;
+
   $('#plans-body').innerHTML = `
     <div class="trip-summary">${esc(tripLine(trip))}</div>
+    ${sourceNote}
 
     <div class="notice">
       <b>ข้อมูลสมมติเพื่อสาธิต</b> — บริษัทพันธมิตร เบี้ยประกัน และทุนประกันทั้งหมด
@@ -192,6 +204,14 @@ export function initCheckout() {
     haptic('success');
     renderPolicy(policy);
     go('policy', { replace: true });
+
+    // ซิงก์ขึ้นคลาวด์แบบเบื้องหลัง — ล้มเหลวก็ยังมีสำเนาในเครื่องเสมอ
+    if (cloud.signedIn) {
+      saveTrip(trip)
+        .then(row => savePolicy(policy, row?.id ?? null))
+        .then(() => { log('ซิงก์ความคุ้มครองขึ้นคลาวด์แล้ว'); })
+        .catch(() => { log('ซิงก์ขึ้นคลาวด์ไม่สำเร็จ — เก็บไว้ในเครื่องแทน'); });
+    }
   });
 }
 

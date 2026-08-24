@@ -5,6 +5,7 @@ import { go } from '../core/router.js';
 import { haptic, openExternal } from '../core/native.js';
 import { store, log } from '../core/store.js';
 import { REAL_INSURERS, PLANS, PARTNERS } from '../data/plans.js';
+import { cloud, wipeCloudData, SUPABASE } from '../core/api.js';
 import { ACTIVITIES } from '../data/activities.js';
 import { PLACES } from '../data/places.js';
 
@@ -35,9 +36,15 @@ export function renderAccount() {
 
     <h2 class="section-label">ข้อมูลของคุณอยู่ที่ไหน</h2>
     <section class="card tone-info">
-      <p style="margin:0;font-size:13.5px;color:var(--ink-soft)">
-        ข้อมูลทั้งหมดถูกเก็บไว้ใน<b style="color:var(--ink)">เครื่องของคุณเอง</b>เท่านั้น
-        ไม่ถูกส่งออกไปยังเซิร์ฟเวอร์ใด และไม่มีการเก็บชื่อ เบอร์โทร หรือเลขบัตรประชาชน
+      <table class="sum-table">
+        <tr><td>ข้อความที่คุณพิมพ์</td><td>วิเคราะห์ในเครื่อง</td></tr>
+        <tr><td>แค็ตตาล็อกความคุ้มครอง</td><td>${cloud.reachable ? 'จากเซิร์ฟเวอร์' : 'สำเนาในเครื่อง'}</td></tr>
+        <tr><td>การจัดอันดับแผน</td><td>${cloud.reachable ? 'คำนวณบนเซิร์ฟเวอร์' : 'คำนวณในเครื่อง'}</td></tr>
+        <tr><td>ทริปและความคุ้มครอง</td><td>${cloud.signedIn ? 'ซิงก์ขึ้นคลาวด์' : 'เก็บในเครื่องเท่านั้น'}</td></tr>
+      </table>
+      <p class="card-hint" style="margin:12px 0 0">
+        ไม่มีการเก็บชื่อ เบอร์โทร หรือเลขบัตรประชาชนในทุกกรณี
+        ${cloud.signedIn ? '' : (cloud.reason ? '<br><b>หมายเหตุ:</b> ' + esc(cloud.reason) : '')}
       </p>
     </section>
 
@@ -71,6 +78,10 @@ export function renderAccount() {
     if (!ok) return;
     store.clear();
     haptic('warning');
+    // ลบจากคลาวด์ด้วยถ้ามีการซิงก์ไว้ — สิทธิ์ขอลบข้อมูลตาม PDPA
+    wipeCloudData()
+      .then(done => { if (done) log('ลบข้อมูลบนคลาวด์แล้ว'); })
+      .catch(() => { log('ลบข้อมูลบนคลาวด์ไม่สำเร็จ'); });
     toast('ลบข้อมูลทั้งหมดแล้ว');
     renderAccount();
     go('home');
@@ -159,6 +170,21 @@ export function renderB2B() {
         <div class="flow-arrow">↓</div>
         <div class="flow-node">บริษัทออกกรมธรรม์จริง</div>
       </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">สถาปัตยกรรมระบบ</h2>
+      <p class="card-hint">ทำงานจริงแล้วบน Postgres + Edge Function ที่ ${esc(new URL(SUPABASE.url).hostname)}</p>
+      <table class="sum-table">
+        <tr><td>ฐานข้อมูลแค็ตตาล็อก</td><td>Postgres + RLS</td></tr>
+        <tr><td>เครื่องมือจับคู่</td><td>Edge Function</td></tr>
+        <tr><td>ตัวเข้าใจภาษาไทย</td><td>ทำงานในเครื่องผู้ใช้</td></tr>
+        <tr><td>ใช้งานตอนออฟไลน์</td><td>ได้ ด้วยสำเนาในเครื่อง</td></tr>
+      </table>
+      <p class="card-hint" style="margin:12px 0 0">
+        บริษัทพันธมิตรเพิ่มหรือแก้ผลิตภัณฑ์ในฐานข้อมูลได้ทันที
+        โดยผู้ใช้ไม่ต้องอัปเดตแอป
+      </p>
     </section>
 
     <section class="card">
