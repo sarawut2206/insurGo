@@ -44,6 +44,33 @@ h1.title span{color:var(--gold)}
 /* FIX NOTICE */
 .fix-notice{background:rgba(31,168,86,.06);border:1px solid rgba(31,168,86,.25);border-left:3px solid var(--green);padding:9px 14px;font-size:11px;color:rgba(31,168,86,.9);margin-bottom:16px;font-family:'JetBrains Mono',monospace;line-height:1.8}
 
+/* MENU + บันทึกผล */
+.menu{display:flex;gap:8px;margin-bottom:16px}
+.menu a{flex:0 1 220px;padding:12px 16px;text-align:center;text-decoration:none;font-size:15px;font-weight:700;border:1px solid var(--border2);background:var(--card);color:var(--text2)}
+.menu a:hover{border-color:var(--text2)}
+.menu a[aria-current]{background:linear-gradient(135deg,var(--gold3),var(--gold));border-color:var(--gold3);color:#000}
+[hidden]{display:none!important}
+.db{font-size:14px;color:var(--text2)}
+.db h2{font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px}
+.db .box{background:var(--card);border:1px solid var(--border2);padding:18px;margin-bottom:16px}
+.db-form{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:12px;align-items:start;margin-top:14px}
+.db-form label{display:block;font-size:13px}
+.db-form input{display:block;width:100%;height:50px;margin-top:4px;padding:0 12px;border:1px solid var(--border2);background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:18px;color-scheme:dark}
+.db-form input.n{font-size:24px;font-weight:700;letter-spacing:5px;text-align:center}
+.db-form input:focus{outline:none;border-color:var(--gold)}
+.db-form .btn{height:50px;margin-top:25px}
+.db-form small{display:block;margin-top:4px;font-size:12px;min-height:18px}
+.db-msg{margin-top:10px;font-size:15px;font-weight:600;min-height:24px}
+.db-msg.ok{color:#2ecc71}.db-msg.err{color:var(--red2)}
+.db-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.db table{font-size:14px}
+.db thead th{font-family:'Kanit',sans-serif;font-size:12px;letter-spacing:0;color:var(--text2)}
+.db td b{font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--gold)}
+.db td:last-child,.db th:last-child{text-align:right;white-space:nowrap}
+.db .mini{padding:8px 12px;font-family:'Kanit',sans-serif;font-size:13px;border:1px solid var(--border2);background:var(--bg);color:var(--text);cursor:pointer}
+.db .mini:hover{border-color:var(--text2)}
+@media(max-width:760px){.menu a{flex:1;padding:12px 6px}.db-form{grid-template-columns:1fr 1fr}.db-form .d,.db-form .btn{grid-column:1/-1}.db-form .btn{margin-top:0}.db .box{padding:14px}.db tbody td,.db thead th{padding-left:4px;padding-right:4px}}
+
 /* EXPERT PANEL */
 .expert-box{background:var(--card);border:1px solid var(--border2);margin-bottom:10px;overflow:hidden}
 .expert-box-head{background:var(--bg2);border-bottom:1px solid var(--border2);padding:9px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
@@ -226,6 +253,43 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   </div>
 </header>
 
+<nav class="menu" aria-label="เมนู">
+  <a href="#main">📊 วิเคราะห์เลข</a>
+  <a href="#add">➕ บันทึกผลงวด</a>
+</nav>
+
+<!-- บันทึกผลงวด -->
+<section class="db" id="viewAdd" hidden>
+  <div class="box">
+    <h2>บันทึกผลงวดใหม่</h2>
+    <p id="dbSub"></p>
+    <form class="db-form" id="dbForm" autocomplete="off" novalidate>
+      <label class="d">วันที่ออก<input type="date" id="dbDate" required/><small id="dbDateTh"></small></label>
+      <label>3 ตัวบน<input class="n" id="dbTop" inputmode="numeric" maxlength="3" placeholder="000"/></label>
+      <label>2 ตัวล่าง (ไม่ใส่ก็ได้)<input class="n" id="dbBot" inputmode="numeric" maxlength="2" placeholder="00"/></label>
+      <button class="btn primary" type="submit">บันทึก</button>
+    </form>
+    <p class="db-msg" id="dbMsg" role="status"></p>
+    <p id="dbMiss"></p>
+  </div>
+  <div class="box">
+    <h2>งวดที่บันทึกเพิ่ม <span id="dbCount"></span></h2>
+    <p id="dbEmpty">ยังไม่มี เมื่อบันทึกแล้วเลขจะเข้าไปอยู่ในสถิติและการจัดอันดับทันที</p>
+    <div class="twrap"><table id="dbTable"><thead><tr><th>วันที่</th><th>3 ตัวบน</th><th>2 ตัวล่าง</th><th></th></tr></thead><tbody id="dbBody"></tbody></table></div>
+  </div>
+  <div class="box">
+    <h2>สำรองข้อมูล</h2>
+    <p>งวดที่บันทึกเพิ่มเก็บอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น เครื่องอื่นจะไม่เห็น และจะหายถ้าล้างข้อมูลเบราว์เซอร์ ควรดาวน์โหลดเก็บไว้เป็นระยะ แล้วใช้ไฟล์เดียวกันกู้คืนหรือย้ายไปเครื่องอื่นได้</p>
+    <div class="db-act">
+      <button class="btn gold" type="button" id="dbExport">↓ ดาวน์โหลดข้อมูลทุกงวด (CSV)</button>
+      <button class="btn" type="button" id="dbImportBtn">↑ กู้คืนจากไฟล์</button>
+      <input type="file" id="dbFile" accept=".csv,text/csv" hidden/>
+    </div>
+    <p class="db-msg" id="dbMsg2" role="status"></p>
+  </div>
+</section>
+
+<div id="viewMain">
 <div class="disc">⚠ หวยเป็นการสุ่มอย่างเป็นทางการ — ระบบนี้ใช้ "สถิติสะสม" จากข้อมูลในอดีตเท่านั้น ไม่รับประกันผล</div>
 <div class="fix-notice">
   ✅ <strong>v3 แก้ไขแล้ว:</strong> ใช้ Linear Freq scoring (ไม่ใช้ log-ratio) · Freq weight เริ่มต้น 50% · Freq เป็น hard-primary sort
@@ -477,6 +541,8 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   </div>
 </div>
 
+</div>
+
 <footer>
   🇻🇳 หวยฮานอย รัฐบาล — Expert v3 (Freq-First Balanced)<br/>
   Linear freq scoring · Normalized pos probability · สถิติเท่านั้น ไม่รับประกันผล
@@ -488,9 +554,10 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 //  DATABASE
 // ══════════════════════════════════════════════
 // ผล 3 ตัวบน เรียงจากงวดใหม่ไปเก่า หนึ่งเลขต่อหนึ่งงวด
-// วิธีอัปเดต: เติมเลขงวดใหม่ไว้หน้าสุดของ DRAWS แล้วแก้ LAST_DRAW
-const LAST_DRAW='29 ธ.ค. 2569';
-const DRAWS=`
+// วิธีอัปเดต: เติมเลขงวดใหม่ไว้หน้าสุดของ BASE แล้วแก้ BASE_LAST
+// งวดที่ผู้ใช้บันทึกเองซึ่งวันที่ไม่เกิน BASE_LAST จะไม่ถูกนับซ้ำ
+const BASE_LAST='2026-12-29'; // ปี ค.ศ.-เดือน-วัน ของงวดล่าสุดใน BASE
+const BASE=`
   154 376 568 936 716 156 622 422 735 795 347 203 737 379 241 437 008 211 871 951 177 985 923 649 016
   320 768 304 839 369 612 191 334 621 302 489 495 286 804 760 178 915 865 403 225 893 451 454 129 683
   372 926 014 477 502 046 446 129 917 457 259 401 175 691 221 328 932 067 814 163 809 390 642 538 756
@@ -548,48 +615,67 @@ const DRAWS=`
   679 652 914 623 285 661 576 248 414 534 265 195 039 363 026 815 736 911 226 345 333 844 344 381 504
   367 228
 `.trim().split(/\s+/);
-const RAW=(()=>{
+
+// ── งวดที่ผู้ใช้บันทึกเอง เก็บใน localStorage: {'2026-12-30':['123','45']} ──
+const DB_KEY='hanoi-draws';
+function dbRead(){
+  try{
+    const o=JSON.parse(localStorage.getItem(DB_KEY)||'{}'),r={};
+    for(const[d,v]of Object.entries(o))if(isoOk(d)&&Array.isArray(v)&&/^\d{3}$/.test(v[0]))r[d]=[v[0],/^\d{2}$/.test(v[1])?v[1]:''];
+    return r;
+  }catch{return{};}
+}
+function dbWrite(o){try{localStorage.setItem(DB_KEY,JSON.stringify(o));return true;}catch{return false;}}
+function isoOk(d){return/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;}
+function addDays(d,n){const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10);}
+function todayIso(){const t=new Date();return[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');}
+function thDate(d,long){return new Date(d+'T00:00:00Z').toLocaleDateString('th-TH-u-ca-buddhist',{timeZone:'UTC',day:'numeric',month:long?'long':'short',year:'numeric',...(long?{weekday:'long'}:{})});}
+// เฉพาะงวดที่ใหม่กว่าข้อมูลหลัก เรียงใหม่ไปเก่า
+function dbDraws(){return Object.entries(dbRead()).filter(([d])=>d>BASE_LAST).sort((a,b)=>a[0]<b[0]?1:-1);}
+
+let DRAWS,LAST_DRAW,RAW,ALL,TOTAL,FREQ_MAX,FREQ_MIN,POSRAW,POSTOTAL,POSPROB,HOT_RANK,HOTDIG,DFALL,DFALL_MAX,SUMSTAT,SUMMAX,SUM_MEAN,SUM_STD,HOT_SUM_SET;
+function loadData(){
+const mine=dbDraws();
+DRAWS=[...mine.map(x=>x[1][0]),...BASE];
+LAST_DRAW=thDate(mine.length?mine[0][0]:BASE_LAST);
+RAW=(()=>{
   const c=new Map();
   for(const k of DRAWS)c.set(k,(c.get(k)||0)+1);
   return new Map([...c].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])));
 })();
 
-const ALL=Array.from(RAW.keys());
-const TOTAL=ALL.length;
-const FREQ_MAX=Math.max(...RAW.values());
-const FREQ_MIN=Math.min(...RAW.values());
+ALL=Array.from(RAW.keys());
+TOTAL=ALL.length;
+FREQ_MAX=Math.max(...RAW.values());
+FREQ_MIN=Math.min(...RAW.values());
 
 // ── Position raw counts ──
-const POSRAW=[new Array(10).fill(0),new Array(10).fill(0),new Array(10).fill(0)];
+POSRAW=[new Array(10).fill(0),new Array(10).fill(0),new Array(10).fill(0)];
 for(const[num,freq]of RAW) for(let p=0;p<3;p++) POSRAW[p][parseInt(num[p])]+=freq;
-const POSTOTAL=POSRAW.map(a=>a.reduce((s,v)=>s+v,0));
+POSTOTAL=POSRAW.map(a=>a.reduce((s,v)=>s+v,0));
 // Normalized pos probability
-const POSPROB=POSRAW.map((arr,p)=>{const t=POSTOTAL[p]||1;return arr.map(v=>v/t);});
+POSPROB=POSRAW.map((arr,p)=>{const t=POSTOTAL[p]||1;return arr.map(v=>v/t);});
 // Hot digit rank per position
-const HOT_RANK=POSRAW.map(arr=>{
+HOT_RANK=POSRAW.map(arr=>{
   const sorted=arr.map((v,d)=>({v,d})).sort((a,b)=>b.v-a.v);
   const rank=new Array(10);
   sorted.forEach(({d},i)=>rank[d]=i);
   return rank;
 });
-const HOTDIG=POSRAW.map(arr=>arr.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v));
+HOTDIG=POSRAW.map(arr=>arr.map((v,d)=>({d,v})).sort((a,b)=>b.v-a.v));
 
 // ── Global digit freq ──
-const DFALL=new Array(10).fill(0);
+DFALL=new Array(10).fill(0);
 for(const[num,freq]of RAW) for(const c of num) DFALL[parseInt(c)]+=freq;
-const DFALL_MAX=Math.max(...DFALL,1);
+DFALL_MAX=Math.max(...DFALL,1);
 
 // ── Sum stats ──
-const SUMSTAT=new Array(28).fill(0);
+SUMSTAT=new Array(28).fill(0);
 for(const[n,f]of RAW) SUMSTAT[n.split('').reduce((a,c)=>a+parseInt(c),0)]+=f;
-const SUMMAX=Math.max(...SUMSTAT,1);
-const SUM_MEAN=SUMSTAT.reduce((a,b)=>a+b,0)/28;
-const SUM_STD=Math.sqrt(SUMSTAT.reduce((a,v)=>a+Math.pow(v-SUM_MEAN,2),0)/28)||1;
-const HOT_SUM_SET=new Set(SUMSTAT.map((v,i)=>({v,i})).filter(x=>(x.v-SUM_MEAN)/SUM_STD>0.5).sort((a,b)=>b.v-a.v).slice(0,8).map(x=>x.i));
-
-function dsum(n){return n.split('').reduce((a,c)=>a+parseInt(c),0);}
-function patType(n){const d=n.split('');if(d[0]===d[1]&&d[1]===d[2])return'AAA';if(d[0]===d[1]||d[1]===d[2]||d[0]===d[2])return'AAB';return'ABC';}
-function isSeq(n){const[a,b,c]=n.split('').map(Number);return(b===a+1&&c===b+1)||(b===a-1&&c===b-1);}
+SUMMAX=Math.max(...SUMSTAT,1);
+SUM_MEAN=SUMSTAT.reduce((a,b)=>a+b,0)/28;
+SUM_STD=Math.sqrt(SUMSTAT.reduce((a,v)=>a+Math.pow(v-SUM_MEAN,2),0)/28)||1;
+HOT_SUM_SET=new Set(SUMSTAT.map((v,i)=>({v,i})).filter(x=>(x.v-SUM_MEAN)/SUM_STD>0.5).sort((a,b)=>b.v-a.v).slice(0,8).map(x=>x.i));
 
 // Update header
 document.getElementById('hdrSub').textContent=`วิเคราะห์ 3 ตัวบน · ${DRAWS.length.toLocaleString('en-US')} งวด · ${TOTAL} เลขที่ไม่ซ้ำ · ถึงงวด ${LAST_DRAW}`;
@@ -599,6 +685,13 @@ document.getElementById('kMaxF').textContent=FREQ_MAX;
 const topByFreq=[...RAW.entries()].sort((a,b)=>b[1]-a[1])[0];
 document.getElementById('topNumBadge').textContent=topByFreq?.[0]||'—';
 document.getElementById('topCntBadge').textContent=FREQ_MAX+' ครั้ง';
+}
+
+function dsum(n){return n.split('').reduce((a,c)=>a+parseInt(c),0);}
+function patType(n){const d=n.split('');if(d[0]===d[1]&&d[1]===d[2])return'AAA';if(d[0]===d[1]||d[1]===d[2]||d[0]===d[2])return'AAB';return'ABC';}
+function isSeq(n){const[a,b,c]=n.split('').map(Number);return(b===a+1&&c===b+1)||(b===a-1&&c===b-1);}
+
+loadData();
 
 // ══════════════════════════════════════════════
 //  SCORING ENGINE v3 (Freq-First Linear)
@@ -1013,10 +1106,92 @@ document.getElementById('btnClearS').addEventListener('click',()=>{
 document.getElementById('searchQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&MODEL)renderTable()});
 ['minFreq','topN','tiebreak'].forEach(id=>document.getElementById(id).addEventListener('change',()=>MODEL&&renderTable()));
 document.getElementById('formula').addEventListener('change',applyFormulaSelect);
+// ══════════════════════════════════════════════
+//  บันทึกผลงวด
+// ══════════════════════════════════════════════
+const $=id=>document.getElementById(id);
+function say(id,text,ok){$(id).textContent=text;$(id).className='db-msg '+(ok?'ok':'err');}
+function refresh(){loadData();run();renderDb();}
+function missing(){const db=dbRead(),r=[];for(let d=addDays(BASE_LAST,1);d<=todayIso();d=addDays(d,1))if(!db[d])r.push(d);return r;}
+function setDate(d){$('dbDate').value=d;showDate();}
+function showDate(){const d=$('dbDate').value;$('dbDateTh').textContent=isoOk(d)?thDate(d,true):'';}
+function nextDate(){setDate(missing()[0]||todayIso());}
+function renderDb(){
+  const L=dbDraws(),miss=missing();
+  $('dbSub').textContent=`ตอนนี้มีข้อมูล ${DRAWS.length.toLocaleString('en-US')} งวด งวดล่าสุด ${LAST_DRAW} ออก ${DRAWS[0]}`;
+  $('dbDate').min=addDays(BASE_LAST,1);$('dbDate').max=todayIso();
+  $('dbMiss').textContent=miss.length?`วันที่ยังไม่มีผล: ${miss.slice(0,7).map(d=>thDate(d)).join(', ')}${miss.length>7?` และอีก ${miss.length-7} วัน`:''}`:'ใส่ผลครบถึงวันนี้แล้ว';
+  $('dbCount').textContent=L.length?`(${L.length})`:'';
+  $('dbEmpty').hidden=L.length>0;$('dbTable').hidden=!L.length;
+  $('dbBody').innerHTML=L.map(([d,[t,b]])=>`<tr><td>${thDate(d)}</td><td><b>${t}</b></td><td>${b||'–'}</td><td><button class="mini" type="button" data-edit="${d}">แก้ไข</button> <button class="mini" type="button" data-del="${d}">ลบ</button></td></tr>`).join('');
+}
+$('dbForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const d=$('dbDate').value,t=$('dbTop').value.trim(),b=$('dbBot').value.trim();
+  if(!isoOk(d))return say('dbMsg','เลือกวันที่ออกก่อน');
+  if(d<=BASE_LAST)return say('dbMsg',`ข้อมูลหลักมีถึงงวด ${thDate(BASE_LAST)} แล้ว ใส่ได้เฉพาะงวดหลังจากนั้น`);
+  if(d>todayIso())return say('dbMsg','วันที่นี้ยังมาไม่ถึง');
+  if(!/^\d{3}$/.test(t)){$('dbTop').focus();return say('dbMsg','ใส่เลข 3 ตัวบนให้ครบ 3 หลัก');}
+  if(b&&!/^\d{2}$/.test(b)){$('dbBot').focus();return say('dbMsg','ใส่เลข 2 ตัวล่างให้ครบ 2 หลัก หรือเว้นว่างไว้');}
+  const db=dbRead(),old=db[d];
+  if(old&&(old[0]!==t||old[1]!==b)&&!confirm(`งวด ${thDate(d)} บันทึกไว้เป็น ${old.filter(Boolean).join(' / ')} แล้ว เปลี่ยนเป็น ${[t,b].filter(Boolean).join(' / ')} ไหม`))return;
+  db[d]=[t,b];
+  if(!dbWrite(db))return say('dbMsg','บันทึกไม่ได้ เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล (อาจเปิดโหมดไม่ระบุตัวตนอยู่)');
+  navigator.storage?.persist?.().catch(()=>{});
+  $('dbTop').value=$('dbBot').value='';
+  refresh();nextDate();$('dbTop').focus();
+  say('dbMsg',`บันทึก ${t} งวด ${thDate(d)} แล้ว เลขนี้ออกรวม ${RAW.get(t)} ครั้ง`,true);
+});
+['dbTop','dbBot'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');}));
+$('dbDate').addEventListener('input',showDate);
+$('dbBody').addEventListener('click',e=>{
+  const ed=e.target.dataset.edit,del=e.target.dataset.del,db=dbRead();
+  if(ed){setDate(ed);[$('dbTop').value,$('dbBot').value]=db[ed];$('dbTop').focus();say('dbMsg',`แก้งวด ${thDate(ed)} แล้วกดบันทึก`,true);}
+  if(del&&confirm(`ลบงวด ${thDate(del)} (${db[del][0]}) ไหม`)){delete db[del];if(!dbWrite(db))return say('dbMsg','ลบไม่ได้');refresh();nextDate();say('dbMsg',`ลบงวด ${thDate(del)} แล้ว`,true);}
+});
+$('dbExport').addEventListener('click',()=>{
+  const q=v=>v?`"=""${v}"""`:'';
+  const rows=[...dbDraws().map(([d,[t,b]])=>[d,q(t),q(b)]),...BASE.map((t,i)=>[addDays(BASE_LAST,-i),q(t),''])];
+  dl('\uFEFF'+['วันที่ (ค.ศ.),3 ตัวบน,2 ตัวล่าง',...rows.map(r=>r.join(','))].join('\r\n'),`hanoi-${todayIso()}.csv`,'text/csv;charset=utf-8');
+});
+// รับวันที่แบบ 2026-12-30 หรือ 30/12/2569 (Excel อาจเปลี่ยนรูปแบบและตัดศูนย์นำหน้า)
+function parseCsv(text){
+  const out={};let bad=0;
+  for(const line of text.replace(/^\uFEFF/,'').split(/\r?\n/)){
+    const c=line.split(/[,;\t]/).map(x=>x.replace(/[="\s]/g,''));
+    let d=c[0],m=/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/.exec(d);
+    if(m)d=`${+m[3]>2400?+m[3]-543:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+    if(!/^\d/.test(c[0]))continue;
+    if(isoOk(d)&&d<=BASE_LAST)continue;
+    if(!isoOk(d)||d>todayIso()||!/^\d{1,3}$/.test(c[1]||'')||!/^\d{0,2}$/.test(c[2]||'')){bad++;continue;}
+    out[d]=[c[1].padStart(3,'0'),c[2]?c[2].padStart(2,'0'):''];
+  }
+  return{out,bad};
+}
+$('dbImportBtn').addEventListener('click',()=>$('dbFile').click());
+$('dbFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const{out,bad}=parseCsv(await f.text()),db=dbRead(),ds=Object.keys(out),note=bad?` ข้าม ${bad} แถวที่อ่านไม่ได้`:'';
+  if(!ds.length)return say('dbMsg2',`ไม่พบงวดหลัง ${thDate(BASE_LAST)} ในไฟล์นี้${note}`);
+  const clash=ds.filter(d=>db[d]&&(db[d][0]!==out[d][0]||db[d][1]!==out[d][1]));
+  if(clash.length&&!confirm(`มี ${clash.length} งวดที่เลขในไฟล์ไม่ตรงกับที่บันทึกไว้ ใช้เลขจากไฟล์แทนไหม`))return;
+  if(!dbWrite({...db,...out}))return say('dbMsg2','บันทึกไม่ได้ เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล');
+  refresh();nextDate();say('dbMsg2',`กู้คืน ${ds.length} งวดแล้ว${note}`,true);
+});
+window.addEventListener('storage',e=>{if(e.key===DB_KEY)refresh();});
+function route(){
+  const add=location.hash==='#add';
+  $('viewAdd').hidden=!add;$('viewMain').hidden=add;
+  document.querySelectorAll('.menu a').forEach(a=>(a.hash==='#add')===add?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  window.scrollTo({top:0,behavior:'instant'});
+}
+window.addEventListener('hashchange',route);
+
 window.addEventListener('scroll',()=>document.getElementById('stbtn').classList.toggle('show',window.scrollY>400));
 
 onSlide();
 run();
+renderDb();nextDate();route();
 </script>
 </body>
 </html>
