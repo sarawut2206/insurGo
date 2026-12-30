@@ -85,6 +85,33 @@ h1.title span{color:var(--gold)}
 /* FORMULA BAR */
 .formula-bar{background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.15);border-left:3px solid var(--cyan);padding:8px 14px;font-size:10px;color:var(--text2);margin-bottom:10px;font-family:'JetBrains Mono',monospace;line-height:1.8}
 
+/* RECENT DASHBOARD */
+.recent{background:var(--card);border:1px solid var(--border2);margin-bottom:20px;padding:16px}
+.rc-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.rc-head h2{font-size:18px;font-weight:800}
+.rc-range{font-size:12px;color:var(--text2)}
+.rc-tabs{margin-left:auto;display:flex;gap:6px}
+.rc-tabs button{padding:8px 16px;font-family:'Kanit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--bg);color:var(--text2)}
+.rc-tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#000}
+.rc-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.rc-kpi div{background:var(--bg);border:1px solid var(--border);padding:10px 12px;font-size:12px;color:var(--text2)}
+.rc-kpi b{display:block;font-size:22px;font-family:'JetBrains Mono',monospace;color:var(--text)}
+.rc-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:18px}
+.recent h3{font-size:14px;font-weight:700;margin-bottom:8px}
+.rc-grp{display:flex;gap:10px;margin-bottom:8px;align-items:baseline}
+.rc-grp>span{flex:0 0 52px;font-size:12px;color:var(--text2)}
+.rc-chips{display:flex;flex-wrap:wrap;gap:5px}
+.rc-chips i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;padding:2px 7px;background:rgba(245,197,24,.12);color:var(--gold)}
+.rc-dig{font-size:13px;font-family:'JetBrains Mono',monospace}
+.rc-dig th,.rc-dig td{padding:5px 2px;text-align:center;letter-spacing:0;font-size:13px}
+.rc-dig th:first-child,.rc-dig td:first-child{text-align:left;font-family:'Kanit',sans-serif;font-size:12px;color:var(--text2);white-space:nowrap}
+.rc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:420px;overflow-y:auto}
+.rc-list div{background:var(--bg);border:1px solid var(--border);padding:6px 4px;text-align:center;font-size:11px;color:var(--text2)}
+.rc-list b{display:block;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--text)}
+.rc-list .rep b{color:var(--gold)}
+.rc-note{font-size:12px;color:var(--text2);margin-bottom:8px}
+@media(max-width:760px){.rc-cols{grid-template-columns:1fr}.rc-kpi{grid-template-columns:1fr 1fr}.rc-tabs{margin-left:0;width:100%}.rc-tabs button{flex:1}}
+
 /* CONTROLS */
 .ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:var(--card);border:1px solid var(--border);padding:16px;margin-bottom:10px}
 .cg label{display:block;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;font-family:'JetBrains Mono',monospace}
@@ -231,6 +258,26 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   ✅ <strong>v3 แก้ไขแล้ว:</strong> ใช้ Linear Freq scoring (ไม่ใช้ log-ratio) · Freq weight เริ่มต้น 50% · Freq เป็น hard-primary sort
   · เลขที่ออกบ่อยจะขึ้นอยู่อันดับต้นเสมอ
 </div>
+
+<!-- RECENT DASHBOARD -->
+<section class="recent">
+  <div class="rc-head">
+    <h2>ผลย้อนหลัง <span id="rcN"></span> งวด</h2>
+    <span class="rc-range" id="rcRange"></span>
+    <div class="rc-tabs">
+      <button type="button" data-n="100" aria-pressed="true">100 งวด</button>
+      <button type="button" data-n="200" aria-pressed="false">200 งวด</button>
+    </div>
+  </div>
+  <div class="rc-kpi" id="rcKpi"></div>
+  <div class="rc-cols">
+    <div><h3>เลขที่ออกซ้ำในช่วงนี้</h3><div id="rcRep"></div></div>
+    <div><h3>ตัวเลข 0–9 ออกกี่ครั้งในแต่ละหลัก</h3><div class="twrap" id="rcDig"></div></div>
+  </div>
+  <h3>เลขที่ออกทุกงวด</h3>
+  <p class="rc-note">เรียงจากงวดล่าสุด สีทองคือเลขที่ออกซ้ำในช่วงนี้</p>
+  <div class="rc-list" id="rcList" tabindex="0" aria-label="เลขที่ออกทุกงวด"></div>
+</section>
 
 <!-- EXPERT PANEL -->
 <div class="expert-box">
@@ -488,8 +535,8 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 //  DATABASE
 // ══════════════════════════════════════════════
 // ผล 3 ตัวบน เรียงจากงวดใหม่ไปเก่า หนึ่งเลขต่อหนึ่งงวด
-// วิธีอัปเดต: เติมเลขงวดใหม่ไว้หน้าสุดของ DRAWS แล้วแก้ LAST_DRAW
-const LAST_DRAW='29 ธ.ค. 2569';
+// วิธีอัปเดต: เติมเลขงวดใหม่ไว้หน้าสุดของ DRAWS แล้วแก้ LAST_DATE
+const LAST_DATE='2026-12-29'; // ปี ค.ศ.-เดือน-วัน ของงวดล่าสุด
 const DRAWS=`
   154 376 568 936 716 156 622 422 735 795 347 203 737 379 241 437 008 211 871 951 177 985 923 649 016
   320 768 304 839 369 612 191 334 621 302 489 495 286 804 760 178 915 865 403 225 893 451 454 129 683
@@ -548,6 +595,12 @@ const DRAWS=`
   679 652 914 623 285 661 576 248 414 534 265 195 039 363 026 815 736 911 226 345 333 844 344 381 504
   367 228
 `.trim().split(/\s+/);
+// วันที่ของงวดที่ i (0 = ล่าสุด) นับวันละหนึ่งงวด
+function drawDate(i){
+  const d=new Date(LAST_DATE+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-i);
+  return d.toLocaleDateString('th-TH-u-ca-buddhist',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+}
+const LAST_DRAW=drawDate(0);
 const RAW=(()=>{
   const c=new Map();
   for(const k of DRAWS)c.set(k,(c.get(k)||0)+1);
@@ -599,6 +652,31 @@ document.getElementById('kMaxF').textContent=FREQ_MAX;
 const topByFreq=[...RAW.entries()].sort((a,b)=>b[1]-a[1])[0];
 document.getElementById('topNumBadge').textContent=topByFreq?.[0]||'—';
 document.getElementById('topCntBadge').textContent=FREQ_MAX+' ครั้ง';
+
+// ══════════════════════════════════════════════
+//  RECENT DASHBOARD
+// ══════════════════════════════════════════════
+function renderRecent(n){
+  const set=(id,v)=>document.getElementById(id).innerHTML=v;
+  const L=DRAWS.slice(0,n),cnt=new Map(),dig=[0,1,2].map(()=>new Array(10).fill(0));
+  for(const k of L){cnt.set(k,(cnt.get(k)||0)+1);[...k].forEach((c,p)=>dig[p][+c]++);}
+  const rep=[...cnt].filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const groups=new Map();
+  for(const[k,f]of rep){if(!groups.has(f))groups.set(f,[]);groups.get(f).push(k);}
+  set('rcN',L.length);
+  set('rcRange',`${drawDate(L.length-1)} ถึง ${LAST_DRAW}`);
+  set('rcKpi',[[L[0],'งวดล่าสุด'],[cnt.size,'เลขไม่ซ้ำ'],[rep.length,'เลขที่ออกซ้ำ'],[Math.max(...cnt.values())+' ครั้ง','ออกมากสุดต่อเลข']]
+    .map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join(''));
+  set('rcRep',[...groups].map(([f,ks])=>`<div class="rc-grp"><span>${f} ครั้ง</span><div class="rc-chips">${ks.map(k=>`<i>${k}</i>`).join('')}</div></div>`).join('')||'ไม่มีเลขออกซ้ำ');
+  const all=dig[0].map((_,d)=>dig[0][d]+dig[1][d]+dig[2][d]);
+  const row=(name,a)=>{const mx=Math.max(...a);return`<tr><td>${name}</td>${a.map(v=>`<td style="background:rgba(245,197,24,${(v/mx*.4).toFixed(2)})">${v}</td>`).join('')}</tr>`;};
+  set('rcDig',`<table class="rc-dig"><thead><tr><th>หลัก</th>${all.map((_,d)=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${row('ร้อย',dig[0])}${row('สิบ',dig[1])}${row('หน่วย',dig[2])}${row('รวม',all)}</tbody></table>`);
+  set('rcList',L.map((k,i)=>`<div${cnt.get(k)>1?' class="rep"':''}><b>${k}</b>${drawDate(i)}</div>`).join(''));
+  document.getElementById('rcList').scrollTop=0;
+  document.querySelectorAll('.rc-tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));
+}
+document.querySelectorAll('.rc-tabs button').forEach(b=>b.addEventListener('click',()=>renderRecent(+b.dataset.n)));
+renderRecent(100);
 
 // ══════════════════════════════════════════════
 //  SCORING ENGINE v3 (Freq-First Linear)
