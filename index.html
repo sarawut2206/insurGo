@@ -126,6 +126,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 32px;font-size:14px;color
   .rank .r{width:40px}.rank .n{width:70px}.rank .c{width:62px}
   .heat{border-spacing:2px}.heat th:first-child{width:44px}.heat td{font-size:14px}
 }
+.link{display:inline-block;padding:10px 0;color:var(--gold);text-underline-offset:4px}
 .note{color:var(--dim);max-width:70ch;margin-bottom:22px}
 .facts .main b{color:var(--gold);font-size:28px}
 .bt{width:100%;border-collapse:collapse}
@@ -136,7 +137,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 32px;font-size:14px;color
 .bt button:hover{color:var(--gold)}
 .bt .in{display:inline-block;background:rgba(245,197,24,.16);color:var(--gold);font-weight:600;border-radius:6px;padding:2px 10px}
 .bt .out{color:var(--dim);padding:2px 10px}
-@media(max-width:760px){#ckFacts{margin-top:6px;grid-template-columns:1fr 1fr}#ckFacts .main{grid-column:1/-1}#v-check .lead{margin-bottom:0}.bt th,.bt td{padding-left:4px;padding-right:4px}.bt .in,.bt .out{padding:2px 6px}}
+@media(max-width:760px){#ckFacts{margin-top:14px;grid-template-columns:1fr 1fr}#ckFacts .main{grid-column:1/-1}#v-dash .head .lead{margin-bottom:0}.bt th,.bt td{padding-left:4px;padding-right:4px}.bt .in,.bt .out{padding:2px 6px}}
 </style>
 </head>
 <body>
@@ -148,8 +149,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 32px;font-size:14px;color
 <nav aria-label="เมนูหลัก"><div class="wrap">
   <a href="#recent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>ย้อนหลัง</a>
   <a href="#search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>ค้นหาเลข</a>
-  <a href="#rank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11M4 4v4M3 11h2l-2 3h2M3 17h2v3H3"/></svg>จัดอันดับ</a>
-  <a href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>เช็กอันดับ</a>
+  <a href="#old"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11M4 4v4M3 11h2l-2 3h2M3 17h2v3H3"/></svg>สูตรเก่า</a>
+  <a href="#new"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>สูตรใหม่</a>
   <a href="#stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg>สถิติ</a>
 </div></nav>
 
@@ -183,13 +184,13 @@ footer{border-top:1px solid var(--line);padding:18px 0 32px;font-size:14px;color
 </section>
 
 <section id="v-rank" hidden>
-  <h2>จัดอันดับเลข</h2>
+  <h2>ลองสูตรเอง</h2>
   <p class="lead">เรียงตามสถิติที่ผ่านมา ไม่ใช่โอกาสออกในงวดหน้า</p>
   <div class="tools">
     <label class="field">วิธีจัดอันดับ
       <select id="preset">
-        <option value="balanced">สมดุล (ค่าเริ่มต้น)</option>
-        <option value="tuned">ปรับจากงวดเก่า (ได้ผลดีสุดตอนทดลอง)</option>
+        <option value="balanced">สูตรเก่า (50/18/16/16)</option>
+        <option value="tuned">สูตรใหม่ (ปรับจากงวดเก่า)</option>
         <option value="freq">เน้นเลขที่ออกบ่อย</option>
         <option value="fp">ความถี่และตำแหน่งเท่ากัน</option>
         <option value="pos">เน้นตำแหน่งล้วน</option>
@@ -238,42 +239,35 @@ footer{border-top:1px solid var(--line);padding:18px 0 32px;font-size:14px;color
   </div>
 </section>
 
-<section id="v-check" hidden>
+<section id="v-dash" hidden>
   <div class="head">
-    <div><h2>เลขที่ออก ติดอันดับ 1–300 ไหม</h2><p class="lead" id="ckRange"></p></div>
+    <div><h2 id="ckTitle"></h2><p class="lead" id="ckWeights"></p></div>
     <div class="seg" id="ckSeg"><button type="button" data-n="100">100 งวด</button><button type="button" data-n="200">200 งวด</button></div>
   </div>
   <div class="facts" id="ckFacts"></div>
   <p class="note">ให้ดูช่องก่อนงวดออกเป็นหลัก เพราะคำนวณจากงวดที่เก่ากว่าเท่านั้น ส่วนอันดับตอนนี้นับงวดที่ออกแล้วรวมเข้าไปด้วย เลขจึงขยับขึ้นเอง</p>
-  <h3>เลขที่ออกอยู่ช่วงอันดับไหน (งวด)</h3>
-  <table class="bt" id="ckBands"></table>
+  <h3>อันดับเลขตอนนี้</h3>
+  <div class="draws" id="ckTop"></div>
+  <button type="button" class="btn wide" id="ckTopMore"></button>
+  <div class="block">
+    <h3>เลขที่ออกอยู่ช่วงอันดับไหน (งวด)</h3>
+    <table class="bt" id="ckBands"></table>
+  </div>
   <div class="block">
     <h3>อันดับของแต่ละงวด</h3>
     <div class="tools">
       <label class="field">แสดง
         <select id="ckShow"><option value="all">ทุกงวด</option><option value="in">เฉพาะที่ติด 1–300 ก่อนงวดออก</option><option value="out">เฉพาะที่ไม่ติดก่อนงวดออก</option></select></label>
-      <label class="field">วิธีจัดอันดับ
-        <select id="preset2">
-        <option value="balanced">สมดุล (ค่าเริ่มต้น)</option>
-        <option value="tuned">ปรับจากงวดเก่า (ได้ผลดีสุดตอนทดลอง)</option>
-        <option value="freq">เน้นเลขที่ออกบ่อย</option>
-        <option value="fp">ความถี่และตำแหน่งเท่ากัน</option>
-        <option value="pos">เน้นตำแหน่งล้วน</option>
-        <option value="h100">เน้นหลักร้อย</option>
-        <option value="h10">เน้นหลักสิบ</option>
-        <option value="h1">เน้นหลักหน่วย</option>
-        <option value="sum">เน้นผลรวม</option>
-        <option value="custom" hidden>ปรับเอง</option>
-      </select></label>
     </div>
     <table class="bt"><thead><tr><th>งวด</th><th>เลข</th><th>ก่อนงวดออก</th><th>ตอนนี้</th></tr></thead><tbody id="ckBody"></tbody></table>
     <button type="button" class="btn wide" id="ckMore"></button>
   </div>
   <div class="block">
-    <h3>สูตรไหนดีกว่ากัน</h3>
+    <h3>สูตรเก่ากับสูตรใหม่ ต่างกันแค่ไหน</h3>
     <p class="note" id="cpNote"></p>
     <table class="bt" id="cpTable"></table>
   </div>
+  <p class="block"><a class="link" href="#rank">ลองสูตรอื่น ปรับน้ำหนักเอง หรือดาวน์โหลดอันดับ</a></p>
 </section>
 
 <section id="v-stats" hidden>
@@ -417,7 +411,7 @@ function rankAll(S,o){
 // ══════════════════════════════════════════════
 const $=id=>document.getElementById(id);
 const PAGE=50;
-let MODEL=null,BACK=null,checkN=100,checkShown=30,recentN=100,recentAll=false,rankShown=PAGE;
+let MODEL=null,dash='old',checkN=100,checkShown=30,topShown=30,recentN=100,recentAll=false,rankShown=PAGE;
 
 const heat=rows=>`<table class="heat"><thead><tr><th>หลัก</th>${[...Array(10).keys()].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${
   rows.map(([name,a])=>{const mx=Math.max(...a,1),mn=Math.min(...a);return`<tr><th>${name}</th>${a.map(v=>`<td style="background:rgba(245,197,24,${(.05+(v-mn)/(mx-mn||1)*.4).toFixed(2)})">${v}</td>`).join('')}</tr>`;}).join('')}</tbody></table>`;
@@ -453,9 +447,8 @@ function renderSearch(){
   const swaps=[...new Set([0,1,2].flatMap(a=>[0,1,2].filter(b=>b!==a).map(b=>q[a]+q[b]+q[3-a-b])))].filter(k=>k!==q&&RAW.has(k)).map(k=>[k,RAW.get(k)]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const alt=swaps.length?`<h3>เลขกลับที่เคยออก</h3>${chipGroups(swaps)}`:'';
   if(!at.length){$('searchRes').innerHTML=`<p class="big"><b>${q}</b> ยังไม่เคยออกใน ${DRAWS.length.toLocaleString('en-US')} งวดที่มีข้อมูล</p>${alt}`;return;}
-  const rank=MODEL.findIndex(r=>r.num===q)+1;
   $('searchRes').innerHTML=`<p class="big"><b>${q}</b> เคยออก ${at.length} ครั้ง</p>
-    <div class="facts"><div><b>${at[0]?at[0].toLocaleString('en-US')+' งวดก่อน':'งวดล่าสุด'}</b>ออกครั้งล่าสุด</div><div><b>${rank} จาก ${TOTAL}</b>อันดับตามวิธีที่เลือก</div></div>
+    <div class="facts"><div><b>${at[0]?at[0].toLocaleString('en-US')+' งวดก่อน':'งวดล่าสุด'}</b>ออกครั้งล่าสุด</div>${Object.keys(DASH).map(d=>`<div><b>อันดับ ${dashRank(d,q)}</b>ตาม${DASH[d].name} จาก ${TOTAL} เลข</div>`).join('')}</div>
     <h3>งวดที่ออก</h3><div class="draws" style="margin-bottom:24px">${at.map(i=>`<div class="num"><b>${q}</b>${drawDate(i)}</div>`).join('')}</div>${alt}`;
 }
 function lookUp(num){$('searchQ').value=num;renderSearch();if(location.hash==='#search')scrollTo(0,0);else location.hash='search';}
@@ -480,8 +473,7 @@ function applyPreset(key){
 }
 function run(){
   for(const s of SLIDERS)$('v'+s).textContent=$('w'+s).value;
-  MODEL=rankAll(ST,readOpts());BACK=null;rankShown=PAGE;$('preset2').value=$('preset').value;
-  renderRank();renderSearch();if(!$('v-check').hidden)renderCheck();
+  MODEL=rankAll(ST,readOpts());rankShown=PAGE;renderRank();
 }
 function renderRank(){
   const min=+$('minFreq').value,rows=MODEL.filter(r=>r.freq>=min);
@@ -491,31 +483,41 @@ function renderRank(){
   $('rkMore').textContent=`แสดงเพิ่ม (เหลืออีก ${left} เลข)`;
 }
 
-// ── เช็กอันดับ ──
+// ── แดชบอร์ดสูตรเก่า / สูตรใหม่ ──
 const TOP=300,TUNED_ON=955;
+const DASH={
+  old:{key:'balanced',name:'สูตรเก่า'},
+  new:{key:'tuned',name:'สูตรใหม่'},
+};
+// น้ำหนักของสูตรกับโบนัสค่าเริ่มต้น ไม่ขึ้นกับที่ปรับในหน้าลองสูตรเอง
+function dashOpts(d){const w=PRESETS[DASH[d].key];return{f:w.wFreq/100,p:[w.wP0/100,w.wP1/100,w.wP2/100],s:w.wSum/100,pat:true,hot:true,sum:false,seq:false,tie:'FREQ'};}
+function dashRows(d){return DASH[d].rows??=rankAll(ST,dashOpts(d));}
+const dashRank=(d,num)=>dashRows(d).findIndex(r=>r.num===num)+1;
 // อันดับของเลขแต่ละงวด: before คิดจากงวดที่เก่ากว่าเท่านั้น (0 = ยังไม่เคยออก), now คิดจากทุกงวด
-function backtest(){
-  if(BACK)return BACK;
-  const o=readOpts(),now=new Map(MODEL.map((r,i)=>[r.num,i+1]));
-  return BACK=DRAWS.slice(0,200).map((num,i)=>({num,i,before:rankAll(buildStats(DRAWS.slice(i+1)),o).findIndex(r=>r.num===num)+1,now:now.get(num)}));
+function backtest(d){
+  const o=dashOpts(d);
+  return DASH[d].back??=DRAWS.slice(0,200).map((num,i)=>({num,i,before:rankAll(buildStats(DRAWS.slice(i+1)),o).findIndex(r=>r.num===num)+1,now:dashRank(d,num)}));
 }
 // เทียบสูตรกับงวดที่ไม่ได้ใช้ปรับสูตรเท่านั้น โบนัสใช้ค่าเริ่มต้น
 let compared=false;
 function renderCompare(){
   if(compared)return;compared=true;
-  const n=DRAWS.length-TUNED_ON,keys=[['balanced','สมดุล (50/18/16/16)'],['tuned','ปรับจากงวดเก่า']];
-  const opts=keys.map(([k])=>{const w=PRESETS[k];return{f:w.wFreq/100,p:[w.wP0/100,w.wP1/100,w.wP2/100],s:w.wSum/100,pat:true,hot:true,sum:false,seq:false,tie:'FREQ'};});
+  const n=DRAWS.length-TUNED_ON,keys=Object.keys(DASH),opts=keys.map(dashOpts);
   const hits=[0,0];
   for(let i=0;i<n;i++){const S=buildStats(DRAWS.slice(i+1));if(S.freq.has(DRAWS[i]))opts.forEach((o,j)=>{if(rankAll(S,o).findIndex(r=>r.num===DRAWS[i])<TOP)hits[j]++;});}
   const row=(l,v)=>`<tr><td>${l}</td><td>${v} งวด</td><td>${(v/n*100).toFixed(1)}%</td></tr>`;
-  $('cpNote').textContent=`ลองสูตร 6,400 แบบกับ ${TUNED_ON} งวดแรก เลือกแบบที่ติด 1–300 มากที่สุด แล้ววัดกับ ${n} งวดหลังที่ไม่ได้ใช้เลือก ถ้าผลใกล้กับการสุ่ม แปลว่าสูตรไม่ได้ช่วยทายงวดหน้า`;
-  $('cpTable').innerHTML=`<thead><tr><th>สูตร</th><th>ติด 1–300 ก่อนงวดออก</th><th>คิดเป็น</th></tr></thead><tbody>${keys.map(([,l],j)=>row(l,hits[j])).join('')}${row('สุ่มเลือก 300 เลข (ค่าเฉลี่ย)',Math.round(n*TOP/1000))}</tbody>`;
+  $('cpNote').textContent=`สูตรใหม่คือแบบที่ติด 1–300 มากที่สุดจาก 6,400 แบบที่ลองกับ ${TUNED_ON} งวดแรก ตารางนี้วัดทั้งสองสูตรกับ ${n} งวดหลังที่ไม่ได้ใช้เลือก ถ้าผลใกล้กับการสุ่ม แปลว่าสูตรไม่ได้ช่วยทายงวดหน้า`;
+  $('cpTable').innerHTML=`<thead><tr><th>สูตร</th><th>ติด 1–300 ก่อนงวดออก</th><th>คิดเป็น</th></tr></thead><tbody>${keys.map((d,j)=>row(DASH[d].name,hits[j])).join('')}${row('สุ่มเลือก 300 เลข (ค่าเฉลี่ย)',Math.round(n*TOP/1000))}</tbody>`;
 }
 function renderCheck(){
-  const L=backtest().slice(0,checkN),n=L.length,hit=r=>r>0&&r<=TOP;
+  const w0=PRESETS[DASH[dash].key];
+  $('ckTitle').textContent=`แดชบอร์ด${DASH[dash].name}`;
+  $('ckWeights').textContent=`น้ำหนัก: ความถี่ ${w0.wFreq}, หลักร้อย ${w0.wP0}, หลักสิบ ${w0.wP1}, หลักหน่วย ${w0.wP2}${w0.wSum?`, ผลรวม ${w0.wSum}`:''} และบวกโบนัสเลขซ้ำกับเลขเด่นประจำหลัก`;
+  $('ckTop').innerHTML=dashRows(dash).slice(0,topShown).map((r,i)=>`<button type="button" class="num" data-num="${r.num}"><b>${r.num}</b>อันดับ ${i+1}</button>`).join('');
+  $('ckTopMore').hidden=topShown>=TOP;$('ckTopMore').textContent=`ดูอันดับ 1–${TOP}`;
+  const L=backtest(dash).slice(0,checkN),n=L.length,hit=r=>r>0&&r<=TOP;
   const b=L.filter(x=>hit(x.before)).length,w=L.filter(x=>hit(x.now)).length,pc=v=>Math.round(v/n*100)+'%';
-  $('ckRange').textContent=`${drawDate(n-1)} ถึง ${LAST_DRAW}`;
-  $('ckFacts').innerHTML=`<div class="main"><b>${b} จาก ${n} งวด</b>ติด 1–300 ก่อนงวดออก (${pc(b)})</div><div><b>${TOP/10} จาก 100 งวด</b>ถ้าสุ่มเลือก 300 เลขเอง (${TOP/10}%)</div><div><b>${w} จาก ${n} งวด</b>ติด 1–300 ตอนนี้ (${pc(w)})</div>`;
+  $('ckFacts').innerHTML=`<div class="main"><b>${b} จาก ${n} งวด</b>ติด 1–300 ก่อนงวดออก (${pc(b)})</div><div><b>${Math.round(n*TOP/1000)} จาก ${n} งวด</b>ถ้าสุ่มเลือก 300 เลขเอง (${TOP/10}%)</div><div><b>${w} จาก ${n} งวด</b>ติด 1–300 ตอนนี้ (${pc(w)})</div>`;
   const bands=[['1–100',r=>r>0&&r<=100],['101–200',r=>r>100&&r<=200],['201–300',r=>r>200&&r<=300],['เกิน 300',r=>r>300],['ไม่เคยออกมาก่อน',r=>r===0]];
   $('ckBands').innerHTML='<thead><tr><th>อันดับ</th><th>ก่อนงวดออก</th><th>ตอนนี้</th></tr></thead><tbody>'+bands.map(([l,f])=>`<tr><td>${l}</td><td>${L.filter(x=>f(x.before)).length}</td><td>${L.filter(x=>f(x.now)).length}</td></tr>`).join('')+'</tbody>';
   const m=$('ckShow').value,rows=L.filter(x=>m==='all'||hit(x.before)===(m==='in'));
@@ -562,12 +564,13 @@ let toastT;
 function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2500);}
 
 // ── เมนู ──
-const VIEWS=['recent','search','rank','check','stats'];
+const VIEWS=['recent','search','old','new','rank','stats'];
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'recent';
-  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+  const isDash=v in DASH;
+  ['recent','search','rank','stats'].forEach(x=>$('v-'+x).hidden=x!==v);$('v-dash').hidden=!isDash;
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(v==='check'){renderCheck();setTimeout(renderCompare,50);}
+  if(isDash){if(dash!==v){checkShown=topShown=30;$('ckShow').value='all';}dash=v;renderCheck();setTimeout(renderCompare,50);}
   scrollTo(0,0);
   if(v==='search'&&!$('searchQ').value)$('searchQ').focus();
 }
@@ -579,7 +582,7 @@ $('rcMore').addEventListener('click',()=>{recentAll=true;renderRecent();});
 $('searchQ').addEventListener('input',renderSearch);
 $('btnClear').addEventListener('click',()=>{$('searchQ').value='';renderSearch();$('searchQ').focus();});
 $('preset').addEventListener('change',e=>applyPreset(e.target.value));
-$('preset2').addEventListener('change',e=>applyPreset(e.target.value));
+$('ckTopMore').addEventListener('click',()=>{topShown=TOP;renderCheck();});
 $('ckSeg').addEventListener('click',e=>{const n=+e.target.dataset.n;if(n){checkN=n;checkShown=30;renderCheck();}});
 $('ckShow').addEventListener('change',()=>{checkShown=30;renderCheck();});
 $('ckMore').addEventListener('click',()=>{checkShown=Infinity;renderCheck();});
