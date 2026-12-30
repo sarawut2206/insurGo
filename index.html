@@ -85,52 +85,6 @@ h1.title span{color:var(--gold)}
 /* FORMULA BAR */
 .formula-bar{background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.15);border-left:3px solid var(--cyan);padding:8px 14px;font-size:10px;color:var(--text2);margin-bottom:10px;font-family:'JetBrains Mono',monospace;line-height:1.8}
 
-/* RECENT DASHBOARD */
-.recent{background:var(--card);border:1px solid var(--border2);margin-bottom:20px;padding:16px}
-.rc-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.rc-head h2{font-size:18px;font-weight:800}
-.rc-range{font-size:12px;color:var(--text2)}
-.rc-tabs{margin-left:auto;display:flex;gap:6px}
-.rc-tabs button{padding:8px 16px;font-family:'Kanit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--bg);color:var(--text2)}
-.rc-tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#000}
-.rc-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
-.rc-kpi div{background:var(--bg);border:1px solid var(--border);padding:10px 12px;font-size:12px;color:var(--text2)}
-.rc-kpi b{display:block;font-size:22px;font-family:'JetBrains Mono',monospace;color:var(--text)}
-.rc-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:18px}
-.recent h3{font-size:14px;font-weight:700;margin-bottom:8px}
-.rc-grp{display:flex;gap:10px;margin-bottom:8px;align-items:baseline}
-.rc-grp>span{flex:0 0 52px;font-size:12px;color:var(--text2)}
-.rc-chips{display:flex;flex-wrap:wrap;gap:5px}
-.rc-chips i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;padding:2px 7px;background:rgba(245,197,24,.12);color:var(--gold)}
-.rc-dig{font-size:13px;font-family:'JetBrains Mono',monospace}
-.rc-dig th,.rc-dig td{padding:5px 2px;text-align:center;letter-spacing:0;font-size:13px}
-.rc-dig th:first-child,.rc-dig td:first-child{text-align:left;font-family:'Kanit',sans-serif;font-size:12px;color:var(--text2);white-space:nowrap}
-.rc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:420px;overflow-y:auto}
-.rc-list div{background:var(--bg);border:1px solid var(--border);padding:6px 4px;text-align:center;font-size:11px;color:var(--text2)}
-.rc-list b{display:block;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--text)}
-.rc-list .rep b{color:var(--gold)}
-.rc-note{font-size:12px;color:var(--text2);margin-bottom:8px}
-@media(max-width:760px){.rc-cols{grid-template-columns:1fr}.rc-kpi{grid-template-columns:1fr 1fr}.rc-tabs{margin-left:0;width:100%}.rc-tabs button{flex:1}}
-
-/* FORMULA DASHBOARDS */
-.fd-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.fd-two>div{min-width:0;border:1px solid var(--border2);background:var(--bg2);padding:14px}
-.fd-two h3{font-size:16px;margin-bottom:2px}
-.fd-w{font-size:12px;color:var(--text2);margin-bottom:12px;min-height:36px}
-.recent h4{font-size:13px;font-weight:600;margin:16px 0 8px}
-.fd-t{font-size:13px}
-.fd-t th,.fd-t td{padding:7px 6px;text-align:right;letter-spacing:0;font-size:12px;font-family:'Kanit',sans-serif}
-.fd-t td{font-size:14px}
-.fd-t th:first-child,.fd-t td:first-child{text-align:left}
-.fd-t td b{color:var(--gold)}
-.fd-box{max-height:300px;overflow-y:auto}
-.fd-box .fd-t thead th{position:sticky;top:0}
-.fd-in{color:var(--gold);font-weight:700}
-.fd-top{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px;max-height:216px;overflow-y:auto}
-.fd-top div{background:var(--bg);border:1px solid var(--border);padding:5px 2px;text-align:center;font-size:11px;color:var(--text2)}
-.fd-top b{display:block;font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--text)}
-@media(max-width:760px){.fd-two{grid-template-columns:1fr}.fd-w{min-height:0}}
-
 /* CONTROLS */
 .ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:var(--card);border:1px solid var(--border);padding:16px;margin-bottom:10px}
 .cg label{display:block;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;font-family:'JetBrains Mono',monospace}
@@ -163,7 +117,6 @@ h1.title span{color:var(--gold)}
 .kc.hl .kc-v{color:var(--gold)}.kc.red .kc-v{color:var(--red2)}
 
 /* LAYOUT */
-.two-col>div{min-width:0}
 .two-col{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:24px}
 .sh{border-left:3px solid var(--red);padding:6px 0 6px 12px;margin-bottom:14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .sh h2{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text)}
@@ -279,43 +232,6 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   · เลขที่ออกบ่อยจะขึ้นอยู่อันดับต้นเสมอ
 </div>
 
-<!-- RECENT DASHBOARD -->
-<section class="recent">
-  <div class="rc-head">
-    <h2>ผลย้อนหลัง <span id="rcN"></span> งวด</h2>
-    <span class="rc-range" id="rcRange"></span>
-    <div class="rc-tabs" id="rcTabs">
-      <button type="button" data-n="100" aria-pressed="true">100 งวด</button>
-      <button type="button" data-n="200" aria-pressed="false">200 งวด</button>
-    </div>
-  </div>
-  <div class="rc-kpi" id="rcKpi"></div>
-  <div class="rc-cols">
-    <div><h3>เลขที่ออกซ้ำในช่วงนี้</h3><div id="rcRep"></div></div>
-    <div><h3>ตัวเลข 0–9 ออกกี่ครั้งในแต่ละหลัก</h3><div class="twrap" id="rcDig"></div></div>
-  </div>
-  <h3>เลขที่ออกทุกงวด</h3>
-  <p class="rc-note">เรียงจากงวดล่าสุด สีทองคือเลขที่ออกซ้ำในช่วงนี้</p>
-  <div class="rc-list" id="rcList" tabindex="0" aria-label="เลขที่ออกทุกงวด"></div>
-</section>
-
-<!-- FORMULA DASHBOARDS -->
-<section class="recent">
-  <div class="rc-head">
-    <h2>เลขที่ออก ติดอันดับ 1–300 ไหม</h2>
-    <span class="rc-range" id="fdRange"></span>
-    <div class="rc-tabs" id="fdTabs">
-      <button type="button" data-n="100" aria-pressed="true">100 งวด</button>
-      <button type="button" data-n="200" aria-pressed="false">200 งวด</button>
-    </div>
-  </div>
-  <p class="rc-note">ให้ดูช่องก่อนงวดออกเป็นหลัก เพราะคำนวณจากงวดที่เก่ากว่าเท่านั้น ส่วนอันดับตอนนี้นับงวดที่ออกแล้วรวมเข้าไปด้วย เลขจึงขยับขึ้นเอง</p>
-  <div class="fd-two"><div id="fd_old"></div><div id="fd_new"></div></div>
-  <h4>สูตรเก่ากับสูตรใหม่ ต่างกันแค่ไหน</h4>
-  <p class="rc-note" id="cpNote"></p>
-  <table class="fd-t" id="cpTable"></table>
-</section>
-
 <!-- EXPERT PANEL -->
 <div class="expert-box">
   <div class="expert-box-head">
@@ -393,10 +309,6 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
           <span class="pn">∑ Sum Focus</span>
           <span class="pd">เน้นผลรวม</span>
         </div>
-        <div class="pbtn" id="pre_tuned" style="grid-column:1/-1" onclick="applyPreset('tuned')">
-          <span class="pn">🆕 สูตรใหม่</span>
-          <span class="pd">ปรับจากงวดเก่า 12/4/56/16/8</span>
-        </div>
       </div>
     </div>
 
@@ -444,7 +356,6 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
     <label>สูตรจัดอันดับ</label>
     <select id="formula" onchange="applyFormulaSelect()">
       <option value="BALANCED" selected>Balanced v3 (แนะนำ)</option>
-      <option value="TUNED">สูตรใหม่ (ปรับจากงวดเก่า)</option>
       <option value="FREQ">เน้นความถี่ 70%</option>
       <option value="POS">เน้นตำแหน่งล้วน</option>
       <option value="H100">เน้นหลักร้อย</option>
@@ -577,8 +488,8 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 //  DATABASE
 // ══════════════════════════════════════════════
 // ผล 3 ตัวบน เรียงจากงวดใหม่ไปเก่า หนึ่งเลขต่อหนึ่งงวด
-// วิธีอัปเดต: เติมเลขงวดใหม่ไว้หน้าสุดของ DRAWS แล้วแก้ LAST_DATE
-const LAST_DATE='2026-12-29'; // ปี ค.ศ.-เดือน-วัน ของงวดล่าสุด
+// วิธีอัปเดต: เติมเลขงวดใหม่ไว้หน้าสุดของ DRAWS แล้วแก้ LAST_DRAW
+const LAST_DRAW='29 ธ.ค. 2569';
 const DRAWS=`
   154 376 568 936 716 156 622 422 735 795 347 203 737 379 241 437 008 211 871 951 177 985 923 649 016
   320 768 304 839 369 612 191 334 621 302 489 495 286 804 760 178 915 865 403 225 893 451 454 129 683
@@ -637,12 +548,6 @@ const DRAWS=`
   679 652 914 623 285 661 576 248 414 534 265 195 039 363 026 815 736 911 226 345 333 844 344 381 504
   367 228
 `.trim().split(/\s+/);
-// วันที่ของงวดที่ i (0 = ล่าสุด) นับวันละหนึ่งงวด
-function drawDate(i){
-  const d=new Date(LAST_DATE+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-i);
-  return d.toLocaleDateString('th-TH-u-ca-buddhist',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
-}
-const LAST_DRAW=drawDate(0);
 const RAW=(()=>{
   const c=new Map();
   for(const k of DRAWS)c.set(k,(c.get(k)||0)+1);
@@ -686,19 +591,6 @@ function dsum(n){return n.split('').reduce((a,c)=>a+parseInt(c),0);}
 function patType(n){const d=n.split('');if(d[0]===d[1]&&d[1]===d[2])return'AAA';if(d[0]===d[1]||d[1]===d[2]||d[0]===d[2])return'AAB';return'ABC';}
 function isSeq(n){const[a,b,c]=n.split('').map(Number);return(b===a+1&&c===b+1)||(b===a-1&&c===b-1);}
 
-// ── สถิติจากชุดงวดที่ส่งเข้ามา ──
-function buildStats(draws){
-  const c=new Map(),pos=[0,1,2].map(()=>new Array(10).fill(0)),sum=new Array(28).fill(0);
-  for(const k of draws){c.set(k,(c.get(k)||0)+1);for(let p=0;p<3;p++)pos[p][+k[p]]++;sum[dsum(k)]++;}
-  const freq=new Map([...c].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)));
-  // อันดับความเด่นของตัวเลขในแต่ละหลัก (0 = ออกมากสุด)
-  const hot=pos.map(a=>{const r=[];a.map((v,d)=>({v,d})).sort((x,y)=>y.v-x.v).forEach(({d},i)=>r[d]=i);return r;});
-  const mean=sum.reduce((a,b)=>a+b,0)/28,sd=Math.sqrt(sum.reduce((a,v)=>a+(v-mean)**2,0)/28)||1;
-  const hotSum=new Set(sum.map((v,i)=>({v,i})).filter(x=>(x.v-mean)/sd>0.5).sort((a,b)=>b.v-a.v).slice(0,8).map(x=>x.i));
-  return{n:draws.length,freq,max:Math.max(...freq.values(),1),pos,hot,sum,sumMax:Math.max(...sum,1),hotSum};
-}
-const ST=buildStats(DRAWS);
-
 // Update header
 document.getElementById('hdrSub').textContent=`วิเคราะห์ 3 ตัวบน · ${DRAWS.length.toLocaleString('en-US')} งวด · ${TOTAL} เลขที่ไม่ซ้ำ · ถึงงวด ${LAST_DRAW}`;
 document.getElementById('kTotal').textContent=TOTAL;
@@ -707,31 +599,6 @@ document.getElementById('kMaxF').textContent=FREQ_MAX;
 const topByFreq=[...RAW.entries()].sort((a,b)=>b[1]-a[1])[0];
 document.getElementById('topNumBadge').textContent=topByFreq?.[0]||'—';
 document.getElementById('topCntBadge').textContent=FREQ_MAX+' ครั้ง';
-
-// ══════════════════════════════════════════════
-//  RECENT DASHBOARD
-// ══════════════════════════════════════════════
-function renderRecent(n){
-  const set=(id,v)=>document.getElementById(id).innerHTML=v;
-  const L=DRAWS.slice(0,n),cnt=new Map(),dig=[0,1,2].map(()=>new Array(10).fill(0));
-  for(const k of L){cnt.set(k,(cnt.get(k)||0)+1);[...k].forEach((c,p)=>dig[p][+c]++);}
-  const rep=[...cnt].filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
-  const groups=new Map();
-  for(const[k,f]of rep){if(!groups.has(f))groups.set(f,[]);groups.get(f).push(k);}
-  set('rcN',L.length);
-  set('rcRange',`${drawDate(L.length-1)} ถึง ${LAST_DRAW}`);
-  set('rcKpi',[[L[0],'งวดล่าสุด'],[cnt.size,'เลขไม่ซ้ำ'],[rep.length,'เลขที่ออกซ้ำ'],[Math.max(...cnt.values())+' ครั้ง','ออกมากสุดต่อเลข']]
-    .map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join(''));
-  set('rcRep',[...groups].map(([f,ks])=>`<div class="rc-grp"><span>${f} ครั้ง</span><div class="rc-chips">${ks.map(k=>`<i>${k}</i>`).join('')}</div></div>`).join('')||'ไม่มีเลขออกซ้ำ');
-  const all=dig[0].map((_,d)=>dig[0][d]+dig[1][d]+dig[2][d]);
-  const row=(name,a)=>{const mx=Math.max(...a);return`<tr><td>${name}</td>${a.map(v=>`<td style="background:rgba(245,197,24,${(v/mx*.4).toFixed(2)})">${v}</td>`).join('')}</tr>`;};
-  set('rcDig',`<table class="rc-dig"><thead><tr><th>หลัก</th>${all.map((_,d)=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${row('ร้อย',dig[0])}${row('สิบ',dig[1])}${row('หน่วย',dig[2])}${row('รวม',all)}</tbody></table>`);
-  set('rcList',L.map((k,i)=>`<div${cnt.get(k)>1?' class="rep"':''}><b>${k}</b>${drawDate(i)}</div>`).join(''));
-  document.getElementById('rcList').scrollTop=0;
-  document.querySelectorAll('#rcTabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));
-}
-document.querySelectorAll('#rcTabs button').forEach(b=>b.addEventListener('click',()=>renderRecent(+b.dataset.n)));
-renderRecent(100);
 
 // ══════════════════════════════════════════════
 //  SCORING ENGINE v3 (Freq-First Linear)
@@ -746,34 +613,57 @@ function getW(){
   };
 }
 
-// จัดอันดับทุกเลขที่เคยออกใน S คะแนนสูงก่อน
-function rankAll(S,o){
-  const tot=o.f+o.p[0]+o.p[1]+o.p[2]+o.s||1;
-  const rows=[...S.freq].map(([num,freq])=>{
-    const d=[+num[0],+num[1],+num[2]],ds=d[0]+d[1]+d[2],pt=patType(num);
-    const fs=freq/S.max,ps=d.map((x,p)=>S.pos[p][x]/S.n),ss=S.sum[ds]/S.sumMax;
-    let bonus=0,hc=0;
-    if(o.pat)bonus+=pt==='AAA'?0.06:pt==='AAB'?0.03:0;
-    for(let p=0;p<3;p++){const r=S.hot[p][d[p]];if(r===0)hc++;if(o.hot)bonus+=r===0?0.04:r<=2?0.02:0;}
-    if(o.sum&&S.hotSum.has(ds))bonus+=0.03;
-    if(o.seq&&isSeq(num))bonus+=0.02;
-    bonus=Math.min(bonus,0.35);
-    const score=(o.f*fs+o.p[0]*ps[0]+o.p[1]*ps[1]+o.p[2]*ps[2]+o.s*ss)/tot*(1+bonus);
-    return{num,freq,fs,ps,ss,bonus,hc,score};
-  });
-  const tie={FREQ:(a,b)=>b.freq-a.freq,SUM:(a,b)=>S.sum[dsum(b.num)]-S.sum[dsum(a.num)],NUM:(a,b)=>a.num-b.num}[o.tie];
-  rows.sort((a,b)=>{const x=b.score-a.score;return Math.abs(x)>1e-9?x:tie(a,b);});
-  const top=rows[0]?.score||1;
-  for(const r of rows)r.pct=r.score/top*100;
-  return rows;
+// ── LINEAR freq score (v3 fix) ──
+function freqScore(num){
+  const f=RAW.get(num)||0;
+  return f/FREQ_MAX; // pure linear — high freq always high score
+}
+
+// ── Normalized pos probability per slot ──
+function posScore(num,p){
+  return POSPROB[p][parseInt(num[p])];
+}
+
+// ── Sum score ──
+function sumScore(num){return SUMSTAT[dsum(num)]/SUMMAX;}
+
+// ── Bonus ──
+function bonusFn(num){
+  let b=0;
+  if(document.getElementById('usePatBonus').checked){
+    const pt=patType(num);
+    if(pt==='AAA')b+=0.06;else if(pt==='AAB')b+=0.03;
+  }
+  if(document.getElementById('useHotBonus').checked){
+    for(let p=0;p<3;p++){
+      const r=HOT_RANK[p][parseInt(num[p])];
+      if(r===0)b+=0.04;else if(r<=2)b+=0.02;
+    }
+  }
+  if(document.getElementById('useSumBonus').checked&&HOT_SUM_SET.has(dsum(num)))b+=0.03;
+  if(document.getElementById('useSeqBonus').checked&&isSeq(num))b+=0.02;
+  return Math.min(b,0.35);
+}
+
+function scoreNum(num){
+  const w=getW();
+  const tot=w.f+w.p0+w.p1+w.p2+w.s||1;
+  const fs=freqScore(num);
+  const ps0=posScore(num,0);
+  const ps1=posScore(num,1);
+  const ps2=posScore(num,2);
+  const ss=sumScore(num);
+  const bonus=bonusFn(num);
+  const weighted=(w.f*fs+w.p0*ps0+w.p1*ps1+w.p2*ps2+w.s*ss)/tot;
+  const final=weighted*(1+bonus);
+  return{fs,ps0,ps1,ps2,ss,bonus,final,w,tot};
 }
 
 function buildRows(){
-  const w=getW(),tot=w.f+w.p0+w.p1+w.p2+w.s||1,ck=id=>document.getElementById(id).checked;
-  const o={f:w.f,p:[w.p0,w.p1,w.p2],s:w.s,pat:ck('usePatBonus'),hot:ck('useHotBonus'),sum:ck('useSumBonus'),seq:ck('useSeqBonus'),tie:document.getElementById('tiebreak').value};
-  return rankAll(ST,o).map(r=>{
-    const{num,freq,hc}=r;
-    const bd={fs:r.fs,ps0:r.ps[0],ps1:r.ps[1],ps2:r.ps[2],ss:r.ss,bonus:r.bonus,final:r.score,w,tot};
+  const tiebreak=document.getElementById('tiebreak').value;
+  const rows=ALL.map(num=>{
+    const freq=RAW.get(num)||0;
+    const bd=scoreNum(num);
 
     // tags
     const tags=[];
@@ -781,6 +671,7 @@ function buildRows(){
     else if(freq>=5)tags.push({c:'hot',t:`⭐×${freq}`});
     else if(freq>=4)tags.push({c:'warm',t:`×${freq}`});
     else if(freq>=3)tags.push({c:'cool',t:`×${freq}`});
+    let hc=0;for(let p=0;p<3;p++)if(HOT_RANK[p][parseInt(num[p])]===0)hc++;
     if(hc===3)tags.push({c:'hot',t:'3pos★'});
     else if(hc===2)tags.push({c:'warm',t:'2pos★'});
     const pt=patType(num);
@@ -788,8 +679,23 @@ function buildRows(){
     else if(pt==='AAB')tags.push({c:'purpt',t:'AAB'});
     if(isSeq(num))tags.push({c:'cyant',t:'SEQ'});
     if(HOT_SUM_SET.has(dsum(num)))tags.push({c:'cool',t:`∑${dsum(num)}`});
-    return{num,freq,bd,tags,hc,pct:r.pct};
+    return{num,freq,bd,tags,hc};
   });
+
+  // ── Sort: primary = score, secondary = freq (ทำให้ freq ไม่โดน override) ──
+  rows.sort((a,b)=>{
+    const ds=b.bd.final-a.bd.final;
+    if(Math.abs(ds)>1e-9)return ds;
+    // tiebreak
+    if(tiebreak==='FREQ')return b.freq-a.freq;
+    if(tiebreak==='SUM')return SUMSTAT[dsum(b.num)]-SUMSTAT[dsum(a.num)];
+    if(tiebreak==='NUM')return parseInt(a.num)-parseInt(b.num);
+    return b.freq-a.freq;
+  });
+
+  const maxF=rows[0]?.bd.final||1;
+  rows.forEach(r=>r.pct=r.bd.final/maxF*100);
+  return rows;
 }
 
 // ══════════════════════════════════════════════
@@ -1022,8 +928,6 @@ function onSlide(){
 
 const PRESETS={
   balanced:{wFreq:50,wP0:18,wP1:16,wP2:16,wSum:0},
-  // ได้คะแนนดีสุดจาก 6,400 แบบที่ลองกับ TUNED_ON งวดแรก
-  tuned:   {wFreq:12,wP0:4, wP1:56,wP2:16,wSum:8},
   freq:    {wFreq:70,wP0:10,wP1:10,wP2:10,wSum:0},
   pos:     {wFreq:5, wP0:33,wP1:32,wP2:30,wSum:0},
   h100:    {wFreq:20,wP0:50,wP1:15,wP2:15,wSum:0},
@@ -1042,52 +946,9 @@ function applyPreset(key){
 }
 
 function applyFormulaSelect(){
-  const map={BALANCED:'balanced',TUNED:'tuned',FREQ:'freq',POS:'pos',H100:'h100',H10:'h10',H1:'h1'};
+  const map={BALANCED:'balanced',FREQ:'freq',POS:'pos',H100:'h100',H10:'h10',H1:'h1'};
   const key=map[document.getElementById('formula').value];
   if(key)applyPreset(key);else run();
-}
-
-// ══════════════════════════════════════════════
-//  FORMULA DASHBOARDS (สูตรเก่า / สูตรใหม่)
-// ══════════════════════════════════════════════
-const TOP=300,TUNED_ON=955;
-const DASH={old:{key:'balanced',name:'สูตรเก่า'},new:{key:'tuned',name:'สูตรใหม่'}};
-// น้ำหนักของสูตรกับโบนัสค่าเริ่มต้น ไม่ขึ้นกับที่ปรับในแผงตั้งค่า
-function dashOpts(d){const w=PRESETS[DASH[d].key];return{f:w.wFreq/100,p:[w.wP0/100,w.wP1/100,w.wP2/100],s:w.wSum/100,pat:true,hot:true,sum:false,seq:false,tie:'FREQ'};}
-const rankOf=(rows,num)=>rows.findIndex(r=>r.num===num)+1;
-// อันดับของเลขแต่ละงวด: before คิดจากงวดที่เก่ากว่าเท่านั้น (0 = ยังไม่เคยออก), now คิดจากทุกงวด
-const BACK_N=DRAWS.length-TUNED_ON;
-function buildDash(){
-  const ks=Object.keys(DASH),opts=ks.map(dashOpts);
-  ks.forEach((d,j)=>{DASH[d].rows=rankAll(ST,opts[j]);DASH[d].back=[];});
-  for(let i=0;i<BACK_N;i++){
-    const num=DRAWS[i],S=buildStats(DRAWS.slice(i+1)),seen=S.freq.has(num);
-    ks.forEach((d,j)=>DASH[d].back.push({num,i,before:seen?rankOf(rankAll(S,opts[j]),num):0,now:rankOf(DASH[d].rows,num)}));
-  }
-}
-const hit=r=>r>0&&r<=TOP;
-function renderDash(n){
-  document.getElementById('fdRange').textContent=`${drawDate(n-1)} ถึง ${LAST_DRAW}`;
-  document.querySelectorAll('#fdTabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));
-  const bands=[['1–100',r=>r>0&&r<=100],['101–200',r=>r>100&&r<=200],['201–300',r=>r>200&&r<=300],['เกิน 300',r=>r>300],['ไม่เคยออกมาก่อน',r=>r===0]];
-  const cell=r=>r?`<span class="${hit(r)?'fd-in':''}">${r}</span>`:'ไม่เคยออก';
-  for(const d in DASH){
-    const w=PRESETS[DASH[d].key],L=DASH[d].back.slice(0,n),c=(k,f)=>L.filter(x=>f(x[k])).length;
-    document.getElementById('fd_'+d).innerHTML=`<h3>แดชบอร์ด${DASH[d].name}</h3>
-      <p class="fd-w">ความถี่ ${w.wFreq}, หลักร้อย ${w.wP0}, หลักสิบ ${w.wP1}, หลักหน่วย ${w.wP2}${w.wSum?`, ผลรวม ${w.wSum}`:''} และบวกโบนัสเลขซ้ำกับเลขเด่น</p>
-      <div class="rc-kpi" style="grid-template-columns:1fr 1fr;margin-bottom:0"><div><b style="color:var(--gold)">${c('before',hit)}/${n}</b>ติด 1–300 ก่อนงวดออก</div><div><b>${Math.round(n*TOP/1000)}/${n}</b>ถ้าสุ่มเลือก 300 เลข</div></div>
-      <h4>เลขที่ออกอยู่ช่วงอันดับไหน (งวด)</h4>
-      <table class="fd-t"><thead><tr><th>อันดับ</th><th>ก่อนงวดออก</th><th>ตอนนี้</th></tr></thead><tbody>${bands.map(([l,f])=>`<tr><td>${l}</td><td>${c('before',f)}</td><td>${c('now',f)}</td></tr>`).join('')}<tr><td><b>รวมที่ติด 1–300</b></td><td><b>${c('before',hit)}</b></td><td><b>${c('now',hit)}</b></td></tr></tbody></table>
-      <h4>อันดับเลขตอนนี้ 1–300</h4>
-      <div class="fd-top" tabindex="0">${DASH[d].rows.slice(0,TOP).map((r,i)=>`<div><b>${r.num}</b>#${i+1}</div>`).join('')}</div>
-      <h4>อันดับของแต่ละงวด</h4>
-      <div class="fd-box" tabindex="0"><table class="fd-t"><thead><tr><th>งวด</th><th>เลข</th><th>ก่อนงวดออก</th><th>ตอนนี้</th></tr></thead><tbody>${L.map(x=>`<tr><td>${drawDate(x.i)}</td><td>${x.num}</td><td>${cell(x.before)}</td><td>${cell(x.now)}</td></tr>`).join('')}</tbody></table></div>`;
-  }
-}
-function renderCompare(){
-  const row=(l,v)=>`<tr><td>${l}</td><td>${v} งวด</td><td>${(v/BACK_N*100).toFixed(1)}%</td></tr>`;
-  document.getElementById('cpNote').textContent=`สูตรใหม่คือแบบที่ติด 1–300 มากที่สุดจาก 6,400 แบบที่ลองกับ ${TUNED_ON} งวดแรก ตารางนี้วัดทั้งสองสูตรกับ ${BACK_N} งวดหลังที่ไม่ได้ใช้เลือก ถ้าผลใกล้กับการสุ่ม แปลว่าสูตรไม่ได้ช่วยทายงวดหน้า`;
-  document.getElementById('cpTable').innerHTML=`<thead><tr><th>สูตร</th><th>ติด 1–300 ก่อนงวดออก</th><th>คิดเป็น</th></tr></thead><tbody>${Object.values(DASH).map(d=>row(d.name,d.back.filter(x=>hit(x.before)).length)).join('')}${row('สุ่มเลือก 300 เลข (ค่าเฉลี่ย)',Math.round(BACK_N*TOP/1000))}</tbody>`;
 }
 
 function updateFormulaBar(){
@@ -1111,7 +972,7 @@ function exportCSV(){
   const data=[cols.join(',')];
   MODEL.rows.forEach((r,i)=>{
     const bd=r.bd;
-    data.push([i+1,`"=""${r.num}"""`,r.freq,r.pct.toFixed(4),(bd.fs*100).toFixed(4),(bd.ps0*100).toFixed(4),(bd.ps1*100).toFixed(4),(bd.ps2*100).toFixed(4),(bd.ss*100).toFixed(4),(bd.bonus*100).toFixed(4),dsum(r.num),patType(r.num),r.hc].join(','));
+    data.push([i+1,r.num,r.freq,r.pct.toFixed(4),(bd.fs*100).toFixed(4),(bd.ps0*100).toFixed(4),(bd.ps1*100).toFixed(4),(bd.ps2*100).toFixed(4),(bd.ss*100).toFixed(4),(bd.bonus*100).toFixed(4),dsum(r.num),patType(r.num),r.hc].join(','));
   });
   dl('\uFEFF'+data.join('\n'),'hanoi_v3.csv','text/csv;charset=utf-8');
 }
@@ -1150,17 +1011,12 @@ document.getElementById('btnClearS').addEventListener('click',()=>{
   MODEL&&renderTable();
 });
 document.getElementById('searchQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&MODEL)renderTable()});
-document.getElementById('tiebreak').addEventListener('change',run);
-['minFreq','topN'].forEach(id=>document.getElementById(id).addEventListener('change',()=>MODEL&&renderTable()));
+['minFreq','topN','tiebreak'].forEach(id=>document.getElementById(id).addEventListener('change',()=>MODEL&&renderTable()));
 document.getElementById('formula').addEventListener('change',applyFormulaSelect);
 window.addEventListener('scroll',()=>document.getElementById('stbtn').classList.toggle('show',window.scrollY>400));
 
-document.querySelectorAll('#fdTabs button').forEach(b=>b.addEventListener('click',()=>renderDash(+b.dataset.n)));
-
 onSlide();
-document.getElementById('pre_balanced').classList.add('active');
 run();
-setTimeout(()=>{buildDash();renderDash(100);renderCompare();},0);
 </script>
 </body>
 </html>
