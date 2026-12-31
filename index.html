@@ -53,7 +53,7 @@ h1.title span{color:var(--gold)}
 .menu a:hover{border-color:var(--text2)}
 .menu a[aria-current]{background:linear-gradient(135deg,var(--gold3),var(--gold));border-color:var(--gold3);color:#000}
 [hidden]{display:none!important}
-body:not(.n4) .k4{display:none!important}
+body:not(.n4) .k4,body.n2 .k3{display:none!important}
 .db{font-size:14px;color:var(--text2)}
 .db h2{font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px}
 .db .box{background:var(--card);border:1px solid var(--border2);padding:18px;margin-bottom:16px}
@@ -164,6 +164,7 @@ body:not(.n4) .k4{display:none!important}
 .dnote{font-size:12px;color:var(--text2);margin:-6px 0 10px}
 .dts{min-width:170px;font-size:11px;line-height:1.7;color:var(--text2)}
 .dts span{display:inline-block;white-space:nowrap;margin-right:9px}
+.dts summary{cursor:pointer;color:var(--gold)}
 .dts .nod{color:var(--text3)}
 .sh{border-left:3px solid var(--red);padding:6px 0 6px 12px;margin-bottom:14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .sh h2{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text)}
@@ -278,12 +279,19 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   <a href="#lao" data-lot="lao">🇱🇦 หวยลาว</a>
   <a href="#thai" data-lot="thai">🇹🇭 หวยไทย</a>
 </nav>
-<nav class="menu" id="pageMenu" aria-label="เมนู">
-  <a href="#main">📊 วิเคราะห์เลข</a>
+<nav class="menu four" id="pageMenu" aria-label="เมนู">
+  <a href="#main">📊 วิเคราะห์ 3 ตัว</a>
   <a href="#lao4" hidden>📊 วิเคราะห์ 4 ตัว</a>
+  <a href="#two">📊 วิเคราะห์ 2 ตัว</a>
   <a href="#add">➕ บันทึกผลงวด</a>
   <a href="#test">🔒 ทดสอบล่วงหน้า</a>
 </nav>
+
+<nav class="menu" id="subMenu" aria-label="2 ตัวบนหรือ 2 ตัวล่าง" hidden>
+  <a href="#two">2 ตัวบน</a>
+  <a href="#two-b">2 ตัวล่าง</a>
+</nav>
+<section class="db" id="viewNone" hidden><div class="box"><h2>ยังไม่มีข้อมูล 2 ตัวล่าง</h2><p id="noneMsg"></p></div></section>
 
 <!-- บันทึกผลงวด -->
 <section class="db" id="viewAdd" hidden>
@@ -342,7 +350,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 
 <div id="viewMain">
 <div class="disc">⚠ หวยเป็นการสุ่มอย่างเป็นทางการ — ระบบนี้ใช้ "สถิติสะสม" จากข้อมูลในอดีตเท่านั้น ไม่รับประกันผล</div>
-<div class="disc k4" id="note4"></div>
+<div class="disc" id="note4" hidden></div>
 <div class="fix-notice">
   ✅ <strong>v3 แก้ไขแล้ว:</strong> ใช้ Linear Freq scoring (ไม่ใช้ log-ratio) · Freq weight เริ่มต้น 50% · Freq เป็น hard-primary sort
   · เลขที่ออกบ่อยจะขึ้นอยู่อันดับต้นเสมอ
@@ -369,7 +377,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
         <div class="sl-track"><input type="range" id="wK" min="0" max="60" value="14" oninput="onSlide()"></div>
         <span class="sl-v" id="vK">14%</span>
       </div>
-      <div class="sl-row">
+      <div class="sl-row k3">
         <span class="sl-lbl" style="color:var(--cyan)">▐ Pos หลักร้อย</span>
         <div class="sl-track"><input type="range" id="wP0" min="0" max="60" value="18" oninput="onSlide()"></div>
         <span class="sl-v" id="vP0">18%</span>
@@ -414,7 +422,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
           <span class="pn">⓪ หลักพัน</span>
           <span class="pd">เน้น Pos H1000</span>
         </div>
-        <div class="pbtn" id="pre_h100" onclick="applyPreset('h100')">
+        <div class="pbtn k3" id="pre_h100" onclick="applyPreset('h100')">
           <span class="pn">① หลักร้อย</span>
           <span class="pd">เน้น Pos H100</span>
         </div>
@@ -484,7 +492,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
       <option value="FREQ">เน้นความถี่ 70%</option>
       <option value="POS">เน้นตำแหน่งล้วน</option>
       <option value="H1000" id="optK" hidden disabled>เน้นหลักพัน</option>
-      <option value="H100">เน้นหลักร้อย</option>
+      <option value="H100" id="optH">เน้นหลักร้อย</option>
       <option value="H10">เน้นหลักสิบ</option>
       <option value="H1">เน้นหลักหน่วย</option>
     </select>
@@ -549,7 +557,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   <span style="color:var(--text3);margin-right:4px">SCORE BREAKDOWN:</span>
   <span class="sleg"><span class="sleg-dot" style="background:var(--red2)"></span>Freq</span>
   <span class="sleg k4"><span class="sleg-dot" style="background:var(--pink)"></span>Pos H1000</span>
-  <span class="sleg"><span class="sleg-dot" style="background:var(--cyan)"></span>Pos H100</span>
+  <span class="sleg k3"><span class="sleg-dot" style="background:var(--cyan)"></span>Pos H100</span>
   <span class="sleg"><span class="sleg-dot" style="background:var(--gold)"></span>Pos H10</span>
   <span class="sleg"><span class="sleg-dot" style="background:var(--green)"></span>Pos H1</span>
   <span class="sleg"><span class="sleg-dot" style="background:var(--orange)"></span>Sum</span>
@@ -838,30 +846,38 @@ const THAI_OLD=`
 
 // base = [วันที่, 3 ตัวบน, 2 ตัวล่าง] ใหม่ไปเก่า (วันที่ว่าง = ไม่ทราบ), due = วันไหนควรมีผล (ไม่ใส่ = ทุกวัน), key = ที่เก็บงวดที่ผู้ใช้บันทึกเอง (แยกกันคนละหวย)
 const LOTS={
-  hanoi:{a:'หวยฮานอย',b:'รัฐบาล',flag:'🇻🇳',file:'hanoi',key:'hanoi-draws',main:'#main',add:'#add',test:'#test',close:18, // close = ปิดล็อกกี่โมง เวลาไทย (ก่อนหวยเริ่มออก)
+  hanoi:{a:'หวยฮานอย',b:'รัฐบาล',flag:'🇻🇳',file:'hanoi',key:'hanoi-draws',main:'#main',add:'#add',two:'#two',test:'#test',close:18, // close = ปิดล็อกกี่โมง เวลาไทย (ก่อนหวยเริ่มออก)
     approx:'2026-06-10',note:'≈ คือวันที่โดยประมาณ ก่อน 10 มิ.ย. 2569 นับถอยหลังวันละหนึ่งงวด จึงอาจคลาดจากวันจริงได้',
     base:HANOI.map((t,i)=>[addDays(HANOI_LAST,-i),t,''])},
-  lao:{a:'หวยลาว',b:'พัฒนา',flag:'🇱🇦',file:'lao',key:'lao-draws',main:'#lao',add:'#lao-add',test:'#lao-test',close:20,main4:'#lao4',
+  lao:{a:'หวยลาว',b:'พัฒนา',flag:'🇱🇦',file:'lao',key:'lao-draws',main:'#lao',add:'#lao-add',two:'#lao2',test:'#lao-test',close:20,main4:'#lao4',
     due:d=>![0,6].includes(new Date(d).getUTCDay()),skip:'วันที่งดออกผลข้ามได้', // ออกจันทร์ถึงศุกร์
     base:LAO},
-  thai:{a:'หวยไทย',b:'รัฐบาล',flag:'🇹🇭',file:'thai',key:'thai-draws',main:'#thai',add:'#thai-add',test:'#thai-test',close:14,note:'งวดก่อน 16 ม.ค. 2558 มีแค่จำนวนครั้ง ไม่มีวันที่',
+  thai:{a:'หวยไทย',b:'รัฐบาล',flag:'🇹🇭',file:'thai',key:'thai-draws',main:'#thai',add:'#thai-add',two:'#thai2',test:'#thai-test',close:14,note:'งวดก่อน 16 ม.ค. 2558 มีแค่จำนวนครั้ง ไม่มีวันที่',
     // ออกวันที่ 1 และ 16 ยกเว้น 2 ม.ค. 17 ม.ค. และ 2 พ.ค.
     due:d=>{const m=d.slice(5);return['01-02','01-17','05-02'].includes(m)||(/-(01|16)$/.test(m)&&!['01-01','01-16','05-01'].includes(m));},skip:'ถ้าเลื่อนวันออก ให้เลือกวันที่ออกจริง',
     base:[...THAI,...THAI_OLD.map(t=>['',t,''])]},
 };
-// N = จำนวนหลักที่วิเคราะห์ (3 หรือ 4) เลข 4 ตัว = หลักแรกของ 2 ตัวล่าง ต่อหน้า 3 ตัวบน (มีเฉพาะหวยลาว)
+// KIND = ชุดเลขที่วิเคราะห์: 3 = 3 ตัวบน, 4 = 4 ตัว, 2t = 2 ตัวบน (สองหลักท้ายของ 3 ตัวบน), 2b = 2 ตัวล่าง
+// N = จำนวนหลัก เลข 4 ตัว = หลักแรกของ 2 ตัวล่าง ต่อหน้า 3 ตัวบน (มีเฉพาะหวยลาว)
 // ตารางตำแหน่งเรียงจากหลักซ้ายสุด slot = ชื่อแถบน้ำหนัก (wK, wP0, ...)
 const SLOTS={
   3:[['P0','หลักร้อย','--cyan','#e8272a','232,39,42','h100'],['P1','หลักสิบ','--gold','#f5c518','245,197,24','h10'],['P2','หลักหน่วย','--green','#1fa856','31,168,86','h1']],
 };
 SLOTS[4]=[['K','หลักพัน','--pink','#ff6fb5','255,111,181','h1000'],...SLOTS[3]];
-let N=3;
+SLOTS[2]=SLOTS[3].slice(1);
+const KNAME={3:'3 ตัวบน',4:'4 ตัว','2t':'2 ตัวบน','2b':'2 ตัวล่าง'};
+let KIND='3',N=3;
+function setKind(k){KIND=k;N=+k[0];}
 const num4=(t,b)=>b?b[0]+t:'';
+// เลขของชุดที่เลือกจากผลหนึ่งงวด (ว่าง = งวดนั้นไม่มีข้อมูล)
+const pick=(t,b,k=KIND)=>k==='4'?num4(t,b):k==='2t'?t.slice(1):k==='2b'?b||'':t;
 let LOT,BASE,BASE_LAST,DB_KEY;
 function setLot(id){LOT=LOTS[id];BASE=LOT.base;BASE_LAST=BASE[0][0];DB_KEY=LOT.key;}
 const lotOf=h=>/^#(lao|thai)/.exec(h)?.[1]||'hanoi';
 setLot(lotOf(location.hash));
-if(location.hash===LOT.main4)N=4;
+const kindOf=(h,l)=>h===l.main4?'4':h===l.two?'2t':h===l.two+'-b'?'2b':'3';
+// ชุดที่ยังไม่มีข้อมูลเลย (เช่น 2 ตัวล่างของฮานอย) คำนวณไม่ได้ ใช้ 3 ตัวไปก่อนและแสดงข้อความแทน
+const hasKind=k=>k!=='2b'||BASE.some(x=>x[2])||dbDraws().some(x=>x[1][1]);
 
 // ── งวดที่ผู้ใช้บันทึกเอง เก็บใน localStorage: {'2026-12-30':['123','45']} ──
 function dbRead(){
@@ -884,11 +900,11 @@ const TH_M='ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.�
 function shortDate(d){const[y,m,x]=d.split('-').map(Number);return`${LOT.approx&&d<LOT.approx?'≈':''}${x} ${TH_M[m-1]} ${y+543}`;}
 // ทุกวันที่ที่เลขนี้ออก ใหม่ไปเก่า และจำนวนครั้งที่ไม่ทราบวันที่
 function datesOf(num){const a=DATES.get(num)||[],k=a.filter(Boolean);return{known:k.map(shortDate),none:a.length-k.length};}
-function datesHtml(num){const{known,none}=datesOf(num);return known.map(d=>`<span>${d}</span>`).join(' ')+(none?` <span class="nod">${known.length?'อีก ':''}${none} ครั้งไม่มีวันที่</span>`:'');}
+function datesHtml(num){const{known,none}=datesOf(num),sp=a=>a.map(d=>`<span>${d}</span>`).join(' ');return(known.length>8?`${sp(known.slice(0,4))}<details><summary>ดูวันที่ที่เหลืออีก ${known.length-4} ครั้ง</summary>${sp(known.slice(4))}</details>`:sp(known))+(none?` <span class="nod">${known.length?'อีก ':''}${none} ครั้งไม่มีวันที่</span>`:'');}
 let DATES,DRAWS,LAST_DRAW,RAW,ALL,TOTAL,FREQ_MAX,FREQ_MIN,POSRAW,POSTOTAL,POSPROB,HOT_RANK,HOTDIG,DFALL,DFALL_MAX,SUMSTAT,SUMMAX,SUM_MEAN,SUM_STD,HOT_SUM_SET;
 function loadData(){
 const mine=dbDraws();
-const all=[...mine.map(([d,[t,b]])=>[d,t,b]),...BASE].map(([d,t,b])=>[d,N===4?num4(t,b):t]).filter(x=>x[1]);
+const all=[...mine.map(([d,[t,b]])=>[d,t,b]),...BASE].map(([d,t,b])=>[d,pick(t,b)]).filter(x=>x[1]);
 DRAWS=all.map(x=>x[1]);
 DATES=new Map();
 for(const[d,n]of all)DATES.has(n)?DATES.get(n).push(d):DATES.set(n,[d]);
@@ -933,11 +949,17 @@ SUM_STD=Math.sqrt(SUMSTAT.reduce((a,v)=>a+Math.pow(v-SUM_MEAN,2),0)/SUMSTAT.leng
 HOT_SUM_SET=new Set(SUMSTAT.map((v,i)=>({v,i})).filter(x=>(x.v-SUM_MEAN)/SUM_STD>0.5).sort((a,b)=>b.v-a.v).slice(0,8).map(x=>x.i));
 
 // Update header
-document.getElementById('hdrSub').textContent=`วิเคราะห์ ${N===4?'4 ตัว':'3 ตัวบน'} · ${DRAWS.length.toLocaleString('en-US')} งวด · ${TOTAL} เลขที่ไม่ซ้ำ · ถึงงวด ${LAST_DRAW}`;
+document.getElementById('hdrSub').textContent=`วิเคราะห์ ${KNAME[KIND]} · ${DRAWS.length.toLocaleString('en-US')} งวด · ${TOTAL} เลขที่ไม่ซ้ำ · ถึงงวด ${LAST_DRAW}`;
+let note='';
 if(N===4){
   const once=[...RAW.values()].filter(v=>v===1).length;
-  document.getElementById('note4').textContent=`เลข 4 ตัวมีได้ 10,000 แบบ แต่มีข้อมูล ${DRAWS.length} งวด จาก ${TOTAL} เลขที่เคยออก มี ${once} เลขที่ออกแค่ครั้งเดียว อันดับในกลุ่มนี้จึงต่างกันที่คะแนนรายหลักและโบนัสเท่านั้น`;
+  note=`เลข 4 ตัวมีได้ 10,000 แบบ แต่มีข้อมูล ${DRAWS.length} งวด จาก ${TOTAL} เลขที่เคยออก มี ${once} เลขที่ออกแค่ครั้งเดียว อันดับในกลุ่มนี้จึงต่างกันที่คะแนนรายหลักและโบนัสเท่านั้น`;
 }
+if(N===2){
+  const nAll=mine.length+BASE.length;
+  note=`เลข 2 ตัวมี 100 แบบ ข้อมูล ${DRAWS.length.toLocaleString('en-US')} งวด ถ้าสุ่มล้วนแต่ละเลขจะออกเฉลี่ย ${(DRAWS.length/100).toFixed(1)} ครั้ง ออกมากหรือน้อยกว่านี้บ้างเป็นเรื่องปกติ`+(DRAWS.length<nAll?` · มี 2 ตัวล่าง ${DRAWS.length.toLocaleString('en-US')} จาก ${nAll.toLocaleString('en-US')} งวด`:'');
+}
+document.getElementById('note4').textContent=note;document.getElementById('note4').hidden=!note;
 document.getElementById('kTotal').textContent=TOTAL;
 document.getElementById('kMaxF').textContent=FREQ_MAX;
 // top num
@@ -948,13 +970,14 @@ document.getElementById('topCntBadge').textContent=FREQ_MAX+' ครั้ง';
 
 function dsum(n){return n.split('').reduce((a,c)=>a+parseInt(c),0);}
 // 4 ตัว: AAAA, AAAB (เหมือน 3), AABB (สองคู่), AABC (หนึ่งคู่), ABCD โดยไม่สนตำแหน่ง
-const PATS={3:['ABC','AAB','AAA'],4:['ABCD','AABC','AABB','AAAB','AAAA']};
+const PATS={3:['ABC','AAB','AAA'],4:['ABCD','AABC','AABB','AAAB','AAAA'],2:['AB','AA']};
 function patType(n){
+  if(n.length===2)return n[0]===n[1]?'AA':'AB';
   if(n.length===4)return{4:'AAAA',31:'AAAB',22:'AABB',211:'AABC',1111:'ABCD'}[[...new Set(n)].map(d=>n.split(d).length-1).sort().reverse().join('')];
   const d=n.split('');if(d[0]===d[1]&&d[1]===d[2])return'AAA';if(d[0]===d[1]||d[1]===d[2]||d[0]===d[2])return'AAB';return'ABC';
 }
 // โบนัสตามรูปแบบ: เหมือนกันตั้งแต่ 3 ตัว = 6%, มีคู่ = 3%
-const patBig=t=>t.startsWith('AAA'),patPair=t=>/^AAB/.test(t);
+const patBig=t=>t.startsWith('AAA'),patPair=t=>/^AA(B|$)/.test(t);
 function isSeq(n){const d=n.split('').map(Number);return[1,-1].some(k=>d.every((x,i)=>!i||x===d[i-1]+k));}
 
 loadData();
@@ -1022,7 +1045,8 @@ function buildRows(){
 
     // tags
     const tags=[];
-    if(freq>=6)tags.push({c:'hot',t:`🔥×${freq}`});
+    if(N===2){const x=freq/(DRAWS.length/100);if(freq>=3&&x>=1.5)tags.push({c:'hot',t:`🔥×${freq}`});else if(freq>=3&&x>=1.25)tags.push({c:'warm',t:`×${freq}`});}
+    else if(freq>=6)tags.push({c:'hot',t:`🔥×${freq}`});
     else if(freq>=5)tags.push({c:'hot',t:`⭐×${freq}`});
     else if(freq>=4)tags.push({c:'warm',t:`×${freq}`});
     else if(freq>=3)tags.push({c:'cool',t:`×${freq}`});
@@ -1221,7 +1245,8 @@ function renderTable(){
       <span class="score-pct">${r.pct.toFixed(1)}%</span>
     </div>`;
 
-    const fc=r.freq>=6?'#e8272a':r.freq>=5?'#ff6b00':r.freq>=4?'var(--gold)':r.freq>=3?'#1fa856':r.freq>=2?'#5b9bd5':'var(--text3)';
+    const lv=N===2?r.freq/(DRAWS.length/100):0;
+    const fc=N===2?(lv>=1.5?'#e8272a':lv>=1.25?'var(--gold)':lv>=0.75?'var(--text)':'var(--text3)'):r.freq>=6?'#e8272a':r.freq>=5?'#ff6b00':r.freq>=4?'var(--gold)':r.freq>=3?'#1fa856':r.freq>=2?'#5b9bd5':'var(--text3)';
     const tags=r.tags.map(t=>`<span class="tag ${t.c}">${t.t}</span>`).join('');
 
     const digHtml=r.num.split('').map((d,p)=>{
@@ -1301,8 +1326,19 @@ const PRESETS4={
   sum:     {wFreq:20,wK:13,wP0:13,wP1:13,wP2:13,wSum:28},
 };
 
+// 2 ตัว มีแค่หลักสิบและหลักหน่วย
+const PRESETS2={
+  balanced:{wFreq:50,wP1:25,wP2:25,wSum:0},
+  freq:    {wFreq:70,wP1:15,wP2:15,wSum:0},
+  pos:     {wFreq:5, wP1:48,wP2:47,wSum:0},
+  h10:     {wFreq:20,wP1:60,wP2:20,wSum:0},
+  h1:      {wFreq:20,wP1:20,wP2:60,wSum:0},
+  fp:      {wFreq:34,wP1:33,wP2:33,wSum:0},
+  sum:     {wFreq:20,wP1:26,wP2:26,wSum:28},
+};
+
 function applyPreset(key){
-  const p=(N===4?PRESETS4:PRESETS)[key];if(!p)return;
+  const p=(N===4?PRESETS4:N===2?PRESETS2:PRESETS)[key];if(!p)return;
   for(const[id,v]of Object.entries(p)) document.getElementById(id).value=v;
   onSlide();
   document.getElementById('pre_'+key)?.classList.add('active');
@@ -1328,6 +1364,8 @@ function updateFormulaBar(){
 // ══════════════════════════════════════════════
 //  EXPORT
 // ══════════════════════════════════════════════
+const FSUF={3:'',4:'4','2t':'2-top','2b':'2-bottom'};
+const kLabel=()=>KIND==='3'?'':' '+KNAME[KIND];
 function exportCSV(){
   if(!MODEL)return;
   const cols=['rank','num','freq','total_pct','freq_score',...SLOTS[N].map(x=>'pos_'+x[5]),'sum_score','bonus','digit_sum','pattern','hot_pos','dates'];
@@ -1336,20 +1374,20 @@ function exportCSV(){
     const bd=r.bd;
     data.push([i+1,r.num,r.freq,r.pct.toFixed(4),(bd.fs*100).toFixed(4),...bd.ps.map(v=>(v*100).toFixed(4)),(bd.ss*100).toFixed(4),(bd.bonus*100).toFixed(4),dsum(r.num),patType(r.num),r.hc,(({known,none})=>[...known,...(none?[`ไม่มีวันที่ ${none} ครั้ง`]:[])].join(' | '))(datesOf(r.num))].join(','));
   });
-  dl('\uFEFF'+data.join('\n'),LOT.file+(N===4?'4':'')+'_v3.csv','text/csv;charset=utf-8');
+  dl('\uFEFF'+data.join('\n'),LOT.file+FSUF[KIND]+'_v3.csv','text/csv;charset=utf-8');
 }
 function exportTXT(){
   if(!MODEL)return;
-  const hdr=[`=== ${LOT.a}${N===4?' 4 ตัว':''} Expert v3 — ${TOTAL} เลข ===`,`วันที่: ${new Date().toLocaleString('th-TH')}`,'','#      เลข   ×   รวม%    Freq%  PosAvg%','-'.repeat(48)];
+  const hdr=[`=== ${LOT.a}${kLabel()} Expert v3 — ${TOTAL} เลข ===`,`วันที่: ${new Date().toLocaleString('th-TH')}`,'','#      เลข   ×   รวม%    Freq%  PosAvg%','-'.repeat(48)];
   const lines=MODEL.rows.map((r,i)=>{
     const bd=r.bd;const pa=(bd.ps.reduce((a,v)=>a+v,0)/N*100).toFixed(1);
     return`${String(i+1).padStart(5)}   ${r.num}  ${String(r.freq).padStart(2)}×  ${r.pct.toFixed(2)}%   ${(bd.fs*100).toFixed(1)}%   ${pa}%`;
   });
-  dl([...hdr,...lines].join('\n'),LOT.file+(N===4?'4':'')+'_v3.txt','text/plain;charset=utf-8');
+  dl([...hdr,...lines].join('\n'),LOT.file+FSUF[KIND]+'_v3.txt','text/plain;charset=utf-8');
 }
 function copyTop100(){
   if(!MODEL)return;
-  const lines=[LOT.a+(N===4?' 4 ตัว':'')+' Expert v3 — Top 100','#|เลข|×|รวม%'];
+  const lines=[LOT.a+kLabel()+' Expert v3 — Top 100','#|เลข|×|รวม%'];
   MODEL.rows.slice(0,100).forEach((r,i)=>lines.push(`${i+1}|${r.num}|${r.freq}×|${r.pct.toFixed(2)}%`));
   navigator.clipboard.writeText(lines.join('\n')).then(()=>alert('✅ คัดลอก Top 100 แล้ว'));
 }
@@ -1380,7 +1418,7 @@ document.getElementById('formula').addEventListener('change',applyFormulaSelect)
 // ══════════════════════════════════════════════
 const $=id=>document.getElementById(id);
 function say(id,text,ok){$(id).textContent=text;$(id).className='db-msg '+(ok?'ok':'err');}
-function refresh(){loadData();run();renderDb();renderTest();}
+function refresh(){if(!hasKind(KIND))return route();loadData();run();renderDb();renderTest();}
 function missing(){const db=dbRead(),r=[];for(let d=addDays(BASE_LAST,1);d<=todayIso();d=addDays(d,1))if(!db[d]&&(!LOT.due||LOT.due(d)))r.push(d);return r;}
 function setDate(d){$('dbDate').value=d;showDate();}
 function showDate(){const d=$('dbDate').value;$('dbDateTh').textContent=isoOk(d)?thDate(d,true):'';}
@@ -1570,27 +1608,29 @@ $('tFile').addEventListener('change',async e=>{
   renderTest();say('tMsg2',`กู้คืน ${nNew} งวด งวดที่ล็อกไว้แล้วในเครื่องนี้ไม่ถูกเปลี่ยน`,true);
 });
 function showLot(){
-  document.title=`${LOT.a} Expert v3 — วิเคราะห์ ${N===4?'4 ตัว':'3 ตัวบน'}`;
-  document.body.classList.toggle('n4',N===4);
+  document.title=`${LOT.a} Expert v3 — วิเคราะห์ ${KNAME[KIND]}`;
+  document.body.classList.toggle('n4',N===4);document.body.classList.toggle('n2',N===2);
+  $('optH').hidden=$('optH').disabled=N===2;
   $('optK').hidden=$('optK').disabled=N!==4;
-  $('searchQ').maxLength=N;$('searchQ').placeholder=N===4?'เช่น 1480':'เช่น 177';
+  $('searchQ').maxLength=N;$('searchQ').placeholder=N===4?'เช่น 1480':N===2?'เช่น 77':'เช่น 177';
   $('dateNote').textContent=LOT.note||'';$('dateNote').hidden=!LOT.note;
-  $('rankH').textContent=`จัดอันดับ ${N} ตัวตรง`;
-  $('patLbl1').textContent=N===4?'เหมือน 3 ตัวขึ้นไป +6% / มีคู่ +3%':'AAA +6% / AAB +3%';
-  $('patLbl2').textContent=N===4?'เหมือน 3 ตัวขึ้นไป +6% · มีคู่ +3%':'AAA +6% · AAB +3%';
+  $('rankH').textContent=N===2?`จัดอันดับ ${KNAME[KIND]}`:`จัดอันดับ ${N} ตัวตรง`;
+  $('patLbl1').textContent=N===4?'เหมือน 3 ตัวขึ้นไป +6% / มีคู่ +3%':N===2?'เลขเบิ้ล +3%':'AAA +6% / AAB +3%';
+  $('patLbl2').textContent=N===4?'เหมือน 3 ตัวขึ้นไป +6% · มีคู่ +3%':N===2?'เลขเบิ้ล +3%':'AAA +6% · AAB +3%';
   [0,1].forEach(i=>$('kL'+i).textContent='เด่น '+SLOTS[N][i][1]);
-  $('dbBotLbl').textContent=LOT.main4?'2 ตัวล่าง (ใช้ในหน้า 4 ตัว)':'2 ตัวล่าง (ไม่ใส่ก็ได้)';
+  $('dbBotLbl').textContent=LOT.main4?'2 ตัวล่าง (ใช้ในหน้า 4 ตัวและ 2 ตัว)':'2 ตัวล่าง (ใช้ในหน้า 2 ตัว)';
   $('lotA').textContent=LOT.a;$('lotB').textContent=LOT.b;
   $('lotTag').textContent=`${LOT.a} ${LOT.b}`;$('lotFoot').textContent=`${LOT.flag} ${LOT.a} ${LOT.b}`;
-  const[m,m4,a,ts]=$('pageMenu').children;m.hash=LOT.main;a.hash=LOT.add;ts.hash=LOT.test;
-  m.textContent=LOT.main4?'📊 วิเคราะห์ 3 ตัว':'📊 วิเคราะห์เลข';m4.hidden=!LOT.main4;$('pageMenu').classList.toggle('four',!!LOT.main4);
+  const[m,m4,m2,a,ts]=$('pageMenu').children;m2.hash=LOT.two;const[u,l]=$('subMenu').children;u.hash=LOT.two;l.hash=LOT.two+'-b';m.hash=LOT.main;a.hash=LOT.add;ts.hash=LOT.test;
+  m.textContent='📊 วิเคราะห์ 3 ตัว';m4.hidden=!LOT.main4;
   document.querySelectorAll('.lots a').forEach(x=>LOTS[x.dataset.lot]===LOT?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));
 }
 function route(){
   const id=lotOf(location.hash);
-  const n=location.hash===LOTS[id].main4?4:3,newN=n!==N;
-  if(LOTS[id]!==LOT||newN){
-    setLot(id);N=n;
+  const old=LOT,oldN=N;setLot(id);
+  const want=kindOf(location.hash,LOT),none=!hasKind(want),k=none?'3':want,newKind=k!==KIND,newN=+k[0]!==oldN;
+  if(old!==LOT||newKind){
+    setKind(k);
     ['searchQ','dbTop','dbBot'].forEach(x=>$(x).value='');
     ['dbMsg','dbMsg2','tMsg','tMsg2'].forEach(x=>say(x,'',true));
     loadData();
@@ -1600,8 +1640,12 @@ function route(){
   showLot();
   const add=location.hash===LOT.add,test=location.hash===LOT.test;
   if(test)renderTest();
-  $('viewAdd').hidden=!add;$('viewTest').hidden=!test;$('viewMain').hidden=add||test;
-  const cur=add?LOT.add:test?LOT.test:N===4?LOT.main4:LOT.main;
+  const two=want[0]==='2';
+  $('subMenu').hidden=!two;$('viewNone').hidden=!none;
+  if(none)$('noneMsg').textContent=`${LOT.a}ในฐานข้อมูลมีแค่ 3 ตัวบน ใส่ 2 ตัวล่างของแต่ละงวดได้ที่เมนู "บันทึกผลงวด" แล้วหน้านี้จะคำนวณให้เอง`;
+  document.querySelectorAll('#subMenu a').forEach(a=>a.hash===(want==='2b'?LOT.two+'-b':LOT.two)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('viewAdd').hidden=!add;$('viewTest').hidden=!test;$('viewMain').hidden=add||test||none;
+  const cur=add?LOT.add:test?LOT.test:two?LOT.two:N===4?LOT.main4:LOT.main;
   document.querySelectorAll('#pageMenu a').forEach(a=>a.hash===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -1609,7 +1653,7 @@ window.addEventListener('hashchange',route);
 
 window.addEventListener('scroll',()=>document.getElementById('stbtn').classList.toggle('show',window.scrollY>400));
 
-if(N===4)applyPreset('balanced');else{onSlide();run();}
+onSlide();run();
 renderDb();renderTest();nextDate();route();
 </script>
 </body>
