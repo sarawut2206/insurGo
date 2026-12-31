@@ -73,7 +73,18 @@ body:not(.n4) .k4{display:none!important}
 .db td:last-child,.db th:last-child{text-align:right;white-space:nowrap}
 .db .mini{padding:8px 12px;font-family:'Kanit',sans-serif;font-size:13px;border:1px solid var(--border2);background:var(--bg);color:var(--text);cursor:pointer}
 .db .mini:hover{border-color:var(--text2)}
-@media(max-width:760px){.menu a{flex:1;padding:12px 6px}.lots a,#pageMenu.three a{font-size:13px;padding:12px 2px}.db-form{grid-template-columns:1fr 1fr}.db-form .d,.db-form .btn{grid-column:1/-1}.db-form .btn{margin-top:0}.db .box{padding:14px}.db tbody td,.db thead th{padding-left:4px;padding-right:4px}}
+@media(max-width:760px){.menu a{flex:1;padding:12px 6px}.lots a,#pageMenu a{font-size:13px;padding:12px 2px}#pageMenu.four{flex-wrap:wrap}#pageMenu.four a{flex:1 0 40%}.tkpi{grid-template-columns:1fr 1fr}.db-form{grid-template-columns:1fr 1fr}.db-form .d,.db-form .btn{grid-column:1/-1}.db-form .btn{margin-top:0}.db .box{padding:14px}.db tbody td,.db thead th{padding-left:4px;padding-right:4px}}
+
+/* ทดสอบล่วงหน้า */
+.tkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+@media(max-width:760px){.tkpi{grid-template-columns:1fr 1fr}}
+.tkpi div{background:var(--bg);border:1px solid var(--border2);padding:10px 12px;font-size:12px}
+.tkpi b{display:block;font-size:24px;font-family:'JetBrains Mono',monospace;color:var(--text)}
+.tkpi small{color:var(--text2);font-size:12px}
+.tnums{font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.9;word-spacing:4px;color:var(--text);margin-top:10px;max-height:240px;overflow:auto;background:var(--bg);border:1px solid var(--border);padding:10px}
+.db summary{cursor:pointer;color:var(--gold);margin-top:10px}
+.db .rate{width:90px;height:34px;margin:0 4px;padding:0 8px;border:1px solid var(--border2);background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:15px}
+.hit{color:#2ecc71;font-weight:700}
 
 /* EXPERT PANEL */
 .expert-box{background:var(--card);border:1px solid var(--border2);margin-bottom:10px;overflow:hidden}
@@ -271,6 +282,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   <a href="#main">📊 วิเคราะห์เลข</a>
   <a href="#lao4" hidden>📊 วิเคราะห์ 4 ตัว</a>
   <a href="#add">➕ บันทึกผลงวด</a>
+  <a href="#test">🔒 ทดสอบล่วงหน้า</a>
 </nav>
 
 <!-- บันทึกผลงวด -->
@@ -301,6 +313,30 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
       <input type="file" id="dbFile" accept=".csv,text/csv" hidden/>
     </div>
     <p class="db-msg" id="dbMsg2" role="status"></p>
+  </div>
+</section>
+
+<!-- ทดสอบล่วงหน้า -->
+<section class="db" id="viewTest" hidden>
+  <div class="box">
+    <h2>ล็อก 300 เลขก่อนหวยออก</h2>
+    <p>โปรแกรมเก็บ 300 อันดับแรก (สูตร Balanced v3) ไว้ก่อนหวยออก ล็อกแล้วแก้ไม่ได้ พอบันทึกผลงวดนั้นจะรู้ว่าถูกจริงไหม โดยไม่ต้องเสียเงิน</p>
+    <p class="db-msg ok" id="tNext"></p>
+    <p id="tWarn"></p>
+    <div class="db-act"><button class="btn primary" type="button" id="tLock"></button></div>
+    <p class="db-msg" id="tMsg" role="status"></p>
+    <div id="tOpen"></div>
+  </div>
+  <div id="tStats"></div>
+  <div class="box">
+    <h2>สำรองผลทดสอบ</h2>
+    <p>ชุดเลขที่ล็อกเก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น และแยกจากไฟล์สำรองผลหวย ควรดาวน์โหลดเก็บไว้เป็นระยะ</p>
+    <div class="db-act">
+      <button class="btn gold" type="button" id="tExport">↓ ดาวน์โหลดชุดที่ล็อก</button>
+      <button class="btn" type="button" id="tImportBtn">↑ กู้คืนจากไฟล์</button>
+      <input type="file" id="tFile" accept=".json,application/json" hidden/>
+    </div>
+    <p class="db-msg" id="tMsg2" role="status"></p>
   </div>
 </section>
 
@@ -802,13 +838,13 @@ const THAI_OLD=`
 
 // base = [วันที่, 3 ตัวบน, 2 ตัวล่าง] ใหม่ไปเก่า (วันที่ว่าง = ไม่ทราบ), due = วันไหนควรมีผล (ไม่ใส่ = ทุกวัน), key = ที่เก็บงวดที่ผู้ใช้บันทึกเอง (แยกกันคนละหวย)
 const LOTS={
-  hanoi:{a:'หวยฮานอย',b:'รัฐบาล',flag:'🇻🇳',file:'hanoi',key:'hanoi-draws',main:'#main',add:'#add',
+  hanoi:{a:'หวยฮานอย',b:'รัฐบาล',flag:'🇻🇳',file:'hanoi',key:'hanoi-draws',main:'#main',add:'#add',test:'#test',close:18, // close = ปิดล็อกกี่โมง เวลาไทย (ก่อนหวยเริ่มออก)
     approx:'2026-06-10',note:'≈ คือวันที่โดยประมาณ ก่อน 10 มิ.ย. 2569 นับถอยหลังวันละหนึ่งงวด จึงอาจคลาดจากวันจริงได้',
     base:HANOI.map((t,i)=>[addDays(HANOI_LAST,-i),t,''])},
-  lao:{a:'หวยลาว',b:'พัฒนา',flag:'🇱🇦',file:'lao',key:'lao-draws',main:'#lao',add:'#lao-add',main4:'#lao4',
+  lao:{a:'หวยลาว',b:'พัฒนา',flag:'🇱🇦',file:'lao',key:'lao-draws',main:'#lao',add:'#lao-add',test:'#lao-test',close:20,main4:'#lao4',
     due:d=>![0,6].includes(new Date(d).getUTCDay()),skip:'วันที่งดออกผลข้ามได้', // ออกจันทร์ถึงศุกร์
     base:LAO},
-  thai:{a:'หวยไทย',b:'รัฐบาล',flag:'🇹🇭',file:'thai',key:'thai-draws',main:'#thai',add:'#thai-add',note:'งวดก่อน 16 ม.ค. 2558 มีแค่จำนวนครั้ง ไม่มีวันที่',
+  thai:{a:'หวยไทย',b:'รัฐบาล',flag:'🇹🇭',file:'thai',key:'thai-draws',main:'#thai',add:'#thai-add',test:'#thai-test',close:14,note:'งวดก่อน 16 ม.ค. 2558 มีแค่จำนวนครั้ง ไม่มีวันที่',
     // ออกวันที่ 1 และ 16 ยกเว้น 2 ม.ค. 17 ม.ค. และ 2 พ.ค.
     due:d=>{const m=d.slice(5);return['01-02','01-17','05-02'].includes(m)||(/-(01|16)$/.test(m)&&!['01-01','01-16','05-01'].includes(m));},skip:'ถ้าเลื่อนวันออก ให้เลือกวันที่ออกจริง',
     base:[...THAI,...THAI_OLD.map(t=>['',t,''])]},
@@ -1344,7 +1380,7 @@ document.getElementById('formula').addEventListener('change',applyFormulaSelect)
 // ══════════════════════════════════════════════
 const $=id=>document.getElementById(id);
 function say(id,text,ok){$(id).textContent=text;$(id).className='db-msg '+(ok?'ok':'err');}
-function refresh(){loadData();run();renderDb();}
+function refresh(){loadData();run();renderDb();renderTest();}
 function missing(){const db=dbRead(),r=[];for(let d=addDays(BASE_LAST,1);d<=todayIso();d=addDays(d,1))if(!db[d]&&(!LOT.due||LOT.due(d)))r.push(d);return r;}
 function setDate(d){$('dbDate').value=d;showDate();}
 function showDate(){const d=$('dbDate').value;$('dbDateTh').textContent=isoOk(d)?thDate(d,true):'';}
@@ -1376,7 +1412,7 @@ $('dbForm').addEventListener('submit',e=>{
   navigator.storage?.persist?.().catch(()=>{});
   $('dbTop').value=$('dbBot').value='';
   refresh();nextDate();$('dbTop').focus();
-  say('dbMsg',`บันทึก ${t} งวด ${thDate(d)} แล้ว เลขนี้ออกรวม ${RAW.get(t)} ครั้ง${LOT.main4&&!b?' (ไม่มี 2 ตัวล่าง งวดนี้จึงยังไม่นับในหน้า 4 ตัว)':''}`,true);
+  say('dbMsg',`บันทึก ${t} งวด ${thDate(d)} แล้ว เลขนี้ออกรวม ${RAW.get(t)} ครั้ง${LOT.main4&&!b?' (ไม่มี 2 ตัวล่าง งวดนี้จึงยังไม่นับในหน้า 4 ตัว)':''}${autoLock(d)}`,true);
 });
 ['dbTop','dbBot'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');}));
 $('dbDate').addEventListener('input',showDate);
@@ -1416,7 +1452,123 @@ $('dbFile').addEventListener('change',async e=>{
   if(!dbWrite({...db,...out}))return say('dbMsg2','บันทึกไม่ได้ เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล');
   refresh();nextDate();say('dbMsg2',`กู้คืน ${ds.length} งวดแล้ว${note}`,true);
 });
-window.addEventListener('storage',e=>{if(e.key===DB_KEY)refresh();});
+window.addEventListener('storage',e=>{if(e.key===DB_KEY||e.key===lockKey())refresh();});
+
+// ══════════════════════════════════════════════
+//  ทดสอบล่วงหน้า: ล็อก 300 เลขก่อนหวยออก แล้วนับผลจริงเทียบกับการสุ่ม
+// ══════════════════════════════════════════════
+// เก็บใน localStorage: {'2027-01-04':{at:เวลาที่ล็อก (ISO), 3:'480 079 …', 4:'4277 …'}}
+const LOCK_N=300;
+const lockKey=()=>LOT.file+'-locks';
+const modes=()=>LOT.main4?[3,4]:[3];
+function cleanLocks(o){
+  const r={};
+  if(o&&typeof o==='object')for(const[d,v]of Object.entries(o)){
+    if(!isoOk(d)||!v||isNaN(Date.parse(v.at)))continue;
+    const x={at:new Date(v.at).toISOString()};
+    if(Date.parse(x.at)>=closeAt(d))continue; // ต้องล็อกก่อนเวลาปิดเท่านั้น
+    for(const n of modes()){const a=String(v[n]||'').split(' ').filter(k=>new RegExp(`^\\d{${n}}$`).test(k));if(a.length)x[n]=[...new Set(a)].slice(0,LOCK_N).join(' ');}
+    if(x[3])r[d]=x;
+  }
+  return r;
+}
+function locksRead(){try{return cleanLocks(JSON.parse(localStorage.getItem(lockKey())||'{}'));}catch{return{};}}
+function locksWrite(o){try{localStorage.setItem(lockKey(),JSON.stringify(o));return true;}catch{return false;}}
+function closeAt(d){return Date.parse(`${d}T${String(LOT.close).padStart(2,'0')}:00:00+07:00`);}
+function bkkToday(){return new Date(Date.now()+7*36e5).toISOString().slice(0,10);}
+const isDue=d=>!LOT.due||LOT.due(d);
+function nextDraw(){let d=bkkToday();while(!isDue(d)||Date.now()>=closeAt(d))d=addDays(d,1);return d;}
+function lastDraw(){let d=bkkToday();while(!isDue(d)||Date.now()<closeAt(d))d=addDays(d,-1);return d;}
+function allDraws(){return[...dbDraws().map(([d,[t,b]])=>[d,t,b]),...BASE];}
+
+// อันดับจากสูตร Balanced v3 ค่าเริ่มต้น ไม่ขึ้นกับแถบเลื่อนที่ผู้ใช้ปรับ (คะแนนเดียวกับ scoreNum)
+function rankDefault(n){
+  const D=allDraws().map(([,t,b])=>n===4?num4(t,b):t).filter(Boolean),P=n===4?PRESETS4.balanced:PRESETS.balanced;
+  const w=SLOTS[n].map(x=>P['w'+x[0]]/100),f=P.wFreq/100,C=new Map();
+  D.forEach(k=>C.set(k,(C.get(k)||0)+1));
+  const mx=Math.max(...C.values());
+  const pos=w.map((_,p)=>{const a=new Array(10).fill(0);D.forEach(k=>a[+k[p]]++);return a;});
+  const rk=pos.map(a=>{const r=[];a.map((v,d)=>({v,d})).sort((x,y)=>y.v-x.v).forEach((x,i)=>r[x.d]=i);return r;});
+  return[...C].map(([k,c])=>{
+    let bo=0;const pt=patType(k);
+    if(patBig(pt))bo+=0.06;else if(patPair(pt))bo+=0.03;
+    w.forEach((_,p)=>{const r=rk[p][+k[p]];if(r===0)bo+=0.04;else if(r<=2)bo+=0.02;});
+    return{k,c,s:w.reduce((a,v,p)=>a+v*pos[p][+k[p]]/D.length,f*c/mx)*(1+Math.min(bo,0.35))};
+  }).sort((a,b)=>Math.abs(b.s-a.s)>1e-9?b.s-a.s:b.c-a.c||a.k.localeCompare(b.k)).map(x=>x.k);
+}
+function makeLock(d){
+  const L=locksRead();if(L[d]||Date.now()>=closeAt(d))return false;
+  const x={at:new Date().toISOString()};
+  for(const n of modes())x[n]=rankDefault(n).slice(0,LOCK_N).join(' ');
+  return locksWrite({...L,[d]:x});
+}
+// บันทึกผลงวดล่าสุดแล้ว ล็อกงวดถัดไปให้เลย
+function autoLock(d){
+  if(d<lastDraw())return'';
+  const t=nextDraw();if(t<=d||!makeLock(t))return'';
+  renderTest();return` และล็อก ${LOCK_N} เลขของงวด ${thDate(t)} ในหน้าทดสอบล่วงหน้าให้แล้ว`;
+}
+// ผลของงวดที่ล็อก: ตรงวันก่อน ถ้าหวยเลื่อนวัน ใช้งวดแรกก่อนถึงกำหนดงวดถัดไป
+function resultFor(d,byDate){
+  if(byDate.has(d))return[d,...byDate.get(d)];
+  for(let x=addDays(d,1),i=0;i<40&&!isDue(x);x=addDays(x,1),i++)if(byDate.has(x))return[x,...byDate.get(x)];
+  return null;
+}
+// ช่วง 95% ของจำนวนครั้งที่ถูกถ้าสุ่ม
+function luckRange(n,p){
+  let c=0,lo=null,q=Math.exp(n*Math.log(1-p));
+  for(let k=0;k<=n;k++){c+=q;if(lo===null&&c>0.025)lo=k;if(c>=0.975)return[lo,k];q*=(n-k)/(k+1)*p/(1-p);}
+  return[lo??0,n];
+}
+function rateOf(n){try{const v=+localStorage.getItem('test-rate-'+n);if(v>0)return v;}catch{}return n===4?5000:1000;}
+function renderTest(){
+  const L=locksRead(),t=nextDraw(),last=lastDraw(),byDate=new Map(allDraws().filter(x=>x[0]).map(([d,a,b])=>[d,[a,b]]));
+  const open=L[t];
+  $('tNext').textContent=open?`🔒 งวด ${thDate(t)} ล็อกแล้ว เมื่อ ${new Date(open.at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})} น.`:`งวดถัดไป ${thDate(t,true)} ล็อกได้ถึง ${LOT.close}:00 น. เวลาไทย`;
+  const stale=!open&&last>BASE_LAST&&!resultFor(last,byDate);
+  $('tWarn').textContent=stale?`ยังไม่ได้ใส่ผลงวด ${thDate(last)} ถ้าใส่ก่อน เลขที่ล็อกจะคิดจากข้อมูลล่าสุด`:'';
+  $('tLock').hidden=!!open;$('tLock').textContent=`🔒 ล็อก ${LOCK_N} เลข งวด ${thDate(t)}`;
+  $('tOpen').innerHTML=open?modes().map(n=>{const a=open[n]?.split(' ');return a?`<details><summary>ดู ${a.length} เลข ${n} ตัวที่ล็อก (เรียงตามอันดับ)</summary><div class="tnums">${a.join(' ')}</div></details>`:'';}).join(''):'';
+  $('tStats').innerHTML=modes().map(n=>{
+    const rows=Object.keys(L).filter(d=>L[d][n]).sort().map(d=>{
+      const a=L[d][n].split(' '),r=resultFor(d,byDate),w=r?(n===4?num4(r[1],r[2]):r[1]):'';
+      return{d,a,r,w,rank:w?a.indexOf(w)+1:0};
+    });
+    const done=rows.filter(x=>x.w),k=done.length,hit=done.filter(x=>x.rank).length,cost=done.reduce((s,x)=>s+x.a.length,0),p=LOCK_N/10**n;
+    const rate=rateOf(n),net=hit*rate-cost,exp=done.reduce((s,x)=>s+x.a.length/10**n,0),[lo,hi]=k?luckRange(k,p):[0,0];
+    const say=!k?'ยังไม่มีงวดที่รู้ผล ล็อกเลขไว้ก่อน แล้วบันทึกผลเมื่อหวยออก':
+      (hit>hi?'ถูกมากกว่าที่การสุ่มมักจะได้':hit<lo?'ถูกน้อยกว่าที่การสุ่มมักจะได้':'ยังไม่ต่างจากการสุ่ม')+` (สุ่ม ${k} งวด มักถูก ${lo===hi?lo:`${lo} ถึง ${hi}`} งวด)`+(k<100?` ควรเก็บให้ได้อย่างน้อย 100 งวดก่อนสรุป`:'');
+    const sign=v=>(v>0?'+':'')+v.toLocaleString('en-US');
+    return`<div class="box"><h2>ผลทดสอบ ${n} ตัว</h2><p>${say}</p>
+    <div class="tkpi"><div>ทดสอบแล้ว<b>${k}</b><small>งวด</small></div>
+    <div>ถูกจริง<b>${hit}</b><small>${k?(hit/k*100).toFixed(1):'0.0'}% ของงวด</small></div>
+    <div>ถ้าสุ่มเลือก<b>${exp.toFixed(exp<1&&exp>0?2:1)}</b><small>${(p*100).toFixed(0)}% ของงวด</small></div>
+    <div>ถ้าซื้อตัวละบาท<b>${sign(net)}</b><small>${cost?sign(+(net/cost*100).toFixed(1)):0}% ของ ${cost.toLocaleString('en-US')} บาท</small></div></div>
+    <p>คิดที่อัตราจ่าย <input class="rate" type="number" min="1" inputmode="numeric" data-rate="${n}" value="${rate}" aria-label="อัตราจ่าย ${n} ตัว"/> บาทต่อ 1 บาท</p>
+    ${rows.length?`<div class="twrap"><table><thead><tr><th>งวดที่ล็อก</th><th>ผลที่ออก</th><th>อันดับที่ล็อก</th><th>ผล</th></tr></thead><tbody>${rows.reverse().map(x=>`<tr><td>${thDate(x.d)}${x.r&&x.r[0]!==x.d?`<br><small>ออกจริง ${thDate(x.r[0])}</small>`:''}</td><td>${x.w?`<b>${x.w}</b>`:'–'}</td><td>${x.rank||'–'}</td><td>${x.w?(x.rank?'<span class="hit">✓ ถูก</span>':'ไม่ถูก'):x.r?'ไม่มี 2 ตัวล่าง':'รอผล'}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`;
+  }).join('');
+}
+$('tLock').addEventListener('click',()=>{
+  const t=nextDraw(),had=locksRead()[t],ok=makeLock(t);renderTest();
+  say('tMsg',ok?`ล็อกงวด ${thDate(t)} แล้ว`:had?`งวด ${thDate(t)} ล็อกไว้อยู่แล้ว`:'ล็อกไม่ได้ เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล',ok||had);
+  if(ok)navigator.storage?.persist?.().catch(()=>{});
+});
+$('tStats').addEventListener('change',e=>{
+  const n=e.target.dataset.rate;if(!n)return;
+  try{localStorage.setItem('test-rate-'+n,String(Math.max(1,+e.target.value||rateOf(+n))));}catch{}
+  renderTest();
+});
+$('tExport').addEventListener('click',()=>dl(JSON.stringify({lottery:LOT.file,locks:locksRead()}),`${LOT.file}-test-${todayIso()}.json`,'application/json'));
+$('tImportBtn').addEventListener('click',()=>$('tFile').click());
+$('tFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let o;try{o=JSON.parse(await f.text());}catch{}
+  if(!o||!o.locks)return say('tMsg2','ไฟล์นี้ไม่ใช่ไฟล์สำรองผลทดสอบ');
+  if(o.lottery!==LOT.file)return say('tMsg2',`ไฟล์นี้เป็นของ${Object.values(LOTS).find(l=>l.file===o.lottery)?.a||'หวยอื่น'} ไปที่หน้านั้นก่อนแล้วค่อยกู้คืน`);
+  const now=locksRead(),add=cleanLocks(o.locks),nNew=Object.keys(add).filter(d=>!now[d]).length;
+  if(!locksWrite({...add,...now}))return say('tMsg2','บันทึกไม่ได้ เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล');
+  renderTest();say('tMsg2',`กู้คืน ${nNew} งวด งวดที่ล็อกไว้แล้วในเครื่องนี้ไม่ถูกเปลี่ยน`,true);
+});
 function showLot(){
   document.title=`${LOT.a} Expert v3 — วิเคราะห์ ${N===4?'4 ตัว':'3 ตัวบน'}`;
   document.body.classList.toggle('n4',N===4);
@@ -1430,8 +1582,8 @@ function showLot(){
   $('dbBotLbl').textContent=LOT.main4?'2 ตัวล่าง (ใช้ในหน้า 4 ตัว)':'2 ตัวล่าง (ไม่ใส่ก็ได้)';
   $('lotA').textContent=LOT.a;$('lotB').textContent=LOT.b;
   $('lotTag').textContent=`${LOT.a} ${LOT.b}`;$('lotFoot').textContent=`${LOT.flag} ${LOT.a} ${LOT.b}`;
-  const[m,m4,a]=$('pageMenu').children;m.hash=LOT.main;a.hash=LOT.add;
-  m.textContent=LOT.main4?'📊 วิเคราะห์ 3 ตัว':'📊 วิเคราะห์เลข';m4.hidden=!LOT.main4;$('pageMenu').classList.toggle('three',!!LOT.main4);
+  const[m,m4,a,ts]=$('pageMenu').children;m.hash=LOT.main;a.hash=LOT.add;ts.hash=LOT.test;
+  m.textContent=LOT.main4?'📊 วิเคราะห์ 3 ตัว':'📊 วิเคราะห์เลข';m4.hidden=!LOT.main4;$('pageMenu').classList.toggle('four',!!LOT.main4);
   document.querySelectorAll('.lots a').forEach(x=>LOTS[x.dataset.lot]===LOT?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));
 }
 function route(){
@@ -1440,15 +1592,16 @@ function route(){
   if(LOTS[id]!==LOT||newN){
     setLot(id);N=n;
     ['searchQ','dbTop','dbBot'].forEach(x=>$(x).value='');
-    ['dbMsg','dbMsg2'].forEach(x=>say(x,'',true));
+    ['dbMsg','dbMsg2','tMsg','tMsg2'].forEach(x=>say(x,'',true));
     loadData();
     if(newN){$('formula').value='BALANCED';applyPreset('balanced');}else run();
-    renderDb();nextDate();
+    renderDb();renderTest();nextDate();
   }
   showLot();
-  const add=location.hash===LOT.add;
-  $('viewAdd').hidden=!add;$('viewMain').hidden=add;
-  const cur=add?LOT.add:N===4?LOT.main4:LOT.main;
+  const add=location.hash===LOT.add,test=location.hash===LOT.test;
+  if(test)renderTest();
+  $('viewAdd').hidden=!add;$('viewTest').hidden=!test;$('viewMain').hidden=add||test;
+  const cur=add?LOT.add:test?LOT.test:N===4?LOT.main4:LOT.main;
   document.querySelectorAll('#pageMenu a').forEach(a=>a.hash===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -1457,7 +1610,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('scroll',()=>document.getElementById('stbtn').classList.toggle('show',window.scrollY>400));
 
 if(N===4)applyPreset('balanced');else{onSlide();run();}
-renderDb();nextDate();route();
+renderDb();renderTest();nextDate();route();
 </script>
 </body>
 </html>
