@@ -14,7 +14,7 @@
   --gold:#f5c518;--gold2:#ffd84a;--gold3:#c9a000;
   --text:#f0ede8;--text2:#b8b4ae;--text3:#7a7670;
   --green:#1fa856;--blue:#1a6ab8;--cyan:#00d4ff;
-  --orange:#ff9f43;--purple:#9b59ff;
+  --orange:#ff9f43;--pink:#ff6fb5;--purple:#9b59ff;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -53,6 +53,7 @@ h1.title span{color:var(--gold)}
 .menu a:hover{border-color:var(--text2)}
 .menu a[aria-current]{background:linear-gradient(135deg,var(--gold3),var(--gold));border-color:var(--gold3);color:#000}
 [hidden]{display:none!important}
+body:not(.n4) .k4{display:none!important}
 .db{font-size:14px;color:var(--text2)}
 .db h2{font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px}
 .db .box{background:var(--card);border:1px solid var(--border2);padding:18px;margin-bottom:16px}
@@ -72,7 +73,7 @@ h1.title span{color:var(--gold)}
 .db td:last-child,.db th:last-child{text-align:right;white-space:nowrap}
 .db .mini{padding:8px 12px;font-family:'Kanit',sans-serif;font-size:13px;border:1px solid var(--border2);background:var(--bg);color:var(--text);cursor:pointer}
 .db .mini:hover{border-color:var(--text2)}
-@media(max-width:760px){.menu a{flex:1;padding:12px 6px}.db-form{grid-template-columns:1fr 1fr}.db-form .d,.db-form .btn{grid-column:1/-1}.db-form .btn{margin-top:0}.db .box{padding:14px}.db tbody td,.db thead th{padding-left:4px;padding-right:4px}}
+@media(max-width:760px){.menu a{flex:1;padding:12px 6px}#pageMenu.three a{font-size:13px;padding:12px 2px}.db-form{grid-template-columns:1fr 1fr}.db-form .d,.db-form .btn{grid-column:1/-1}.db-form .btn{margin-top:0}.db .box{padding:14px}.db tbody td,.db thead th{padding-left:4px;padding-right:4px}}
 
 /* EXPERT PANEL */
 .expert-box{background:var(--card);border:1px solid var(--border2);margin-bottom:10px;overflow:hidden}
@@ -148,6 +149,7 @@ h1.title span{color:var(--gold)}
 
 /* LAYOUT */
 .two-col{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:24px}
+.two-col>*{min-width:0}
 .sh{border-left:3px solid var(--red);padding:6px 0 6px 12px;margin-bottom:14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .sh h2{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text)}
 .sh .sn{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace}
@@ -262,6 +264,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 </nav>
 <nav class="menu" id="pageMenu" aria-label="เมนู">
   <a href="#main">📊 วิเคราะห์เลข</a>
+  <a href="#lao4" hidden>📊 วิเคราะห์ 4 ตัว</a>
   <a href="#add">➕ บันทึกผลงวด</a>
 </nav>
 
@@ -273,7 +276,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
     <form class="db-form" id="dbForm" autocomplete="off" novalidate>
       <label class="d">วันที่ออก<input type="date" id="dbDate" required/><small id="dbDateTh"></small></label>
       <label>3 ตัวบน<input class="n" id="dbTop" inputmode="numeric" maxlength="3" placeholder="000"/></label>
-      <label>2 ตัวล่าง (ไม่ใส่ก็ได้)<input class="n" id="dbBot" inputmode="numeric" maxlength="2" placeholder="00"/></label>
+      <label><span id="dbBotLbl">2 ตัวล่าง (ไม่ใส่ก็ได้)</span><input class="n" id="dbBot" inputmode="numeric" maxlength="2" placeholder="00"/></label>
       <button class="btn primary" type="submit">บันทึก</button>
     </form>
     <p class="db-msg" id="dbMsg" role="status"></p>
@@ -298,6 +301,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 
 <div id="viewMain">
 <div class="disc">⚠ หวยเป็นการสุ่มอย่างเป็นทางการ — ระบบนี้ใช้ "สถิติสะสม" จากข้อมูลในอดีตเท่านั้น ไม่รับประกันผล</div>
+<div class="disc k4" id="note4"></div>
 <div class="fix-notice">
   ✅ <strong>v3 แก้ไขแล้ว:</strong> ใช้ Linear Freq scoring (ไม่ใช้ log-ratio) · Freq weight เริ่มต้น 50% · Freq เป็น hard-primary sort
   · เลขที่ออกบ่อยจะขึ้นอยู่อันดับต้นเสมอ
@@ -318,6 +322,11 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
         <span class="sl-lbl" style="color:var(--red2)">▐ Freq (ความถี่)</span>
         <div class="sl-track"><input type="range" id="wFreq" min="0" max="80" value="50" oninput="onSlide()"></div>
         <span class="sl-v" id="vFreq">50%</span>
+      </div>
+      <div class="sl-row k4">
+        <span class="sl-lbl" style="color:var(--pink)">▐ Pos หลักพัน</span>
+        <div class="sl-track"><input type="range" id="wK" min="0" max="60" value="14" oninput="onSlide()"></div>
+        <span class="sl-v" id="vK">14%</span>
       </div>
       <div class="sl-row">
         <span class="sl-lbl" style="color:var(--cyan)">▐ Pos หลักร้อย</span>
@@ -360,6 +369,10 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
           <span class="pn">📍 Pos Only</span>
           <span class="pd">ตำแหน่งล้วน</span>
         </div>
+        <div class="pbtn k4" id="pre_h1000" onclick="applyPreset('h1000')">
+          <span class="pn">⓪ หลักพัน</span>
+          <span class="pd">เน้น Pos H1000</span>
+        </div>
         <div class="pbtn" id="pre_h100" onclick="applyPreset('h100')">
           <span class="pn">① หลักร้อย</span>
           <span class="pd">เน้น Pos H100</span>
@@ -394,7 +407,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
       <div class="adv-grid">
         <div class="adv-item">
           <input type="checkbox" id="usePatBonus" checked onchange="run()">
-          <label for="usePatBonus">Pattern Bonus<br><span style="color:var(--text3);font-size:7px">AAA +6% / AAB +3%</span></label>
+          <label for="usePatBonus">Pattern Bonus<br><span style="color:var(--text3);font-size:7px" id="patLbl1">AAA +6% / AAB +3%</span></label>
         </div>
         <div class="adv-item">
           <input type="checkbox" id="useHotBonus" checked onchange="run()">
@@ -411,7 +424,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
       </div>
       <div class="adv-note">
         v3 ใช้ linear freq · pos normalized per-slot<br>
-        AAA +6% · AAB +3% · HotPos top1 +4% · top3 +2%<br>
+        <span id="patLbl2">AAA +6% · AAB +3%</span> · HotPos top1 +4% · top3 +2%<br>
         เลขที่ออกบ่อยกว่าขึ้นอยู่อันดับต้นกว่าเสมอ
       </div>
     </div>
@@ -429,6 +442,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
       <option value="BALANCED" selected>Balanced v3 (แนะนำ)</option>
       <option value="FREQ">เน้นความถี่ 70%</option>
       <option value="POS">เน้นตำแหน่งล้วน</option>
+      <option value="H1000" id="optK" hidden disabled>เน้นหลักพัน</option>
       <option value="H100">เน้นหลักร้อย</option>
       <option value="H10">เน้นหลักสิบ</option>
       <option value="H1">เน้นหลักหน่วย</option>
@@ -485,14 +499,15 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   <div class="kc hl"><div class="kc-l">เลขทั้งหมด</div><div class="kc-v" id="kTotal">—</div></div>
   <div class="kc red"><div class="kc-l">อันดับ 1</div><div class="kc-v" id="kR1">—</div></div>
   <div class="kc"><div class="kc-l">ออกสูงสุด</div><div class="kc-v" id="kMaxF">—</div></div>
-  <div class="kc"><div class="kc-l">เด่น หลักร้อย</div><div class="kc-v" id="kP0">—</div></div>
-  <div class="kc"><div class="kc-l">เด่น หลักสิบ</div><div class="kc-v" id="kP1">—</div></div>
+  <div class="kc"><div class="kc-l" id="kL0">เด่น หลักร้อย</div><div class="kc-v" id="kP0">—</div></div>
+  <div class="kc"><div class="kc-l" id="kL1">เด่น หลักสิบ</div><div class="kc-v" id="kP1">—</div></div>
 </div>
 
 <!-- SCORE LEGEND -->
 <div class="score-legend">
   <span style="color:var(--text3);margin-right:4px">SCORE BREAKDOWN:</span>
   <span class="sleg"><span class="sleg-dot" style="background:var(--red2)"></span>Freq</span>
+  <span class="sleg k4"><span class="sleg-dot" style="background:var(--pink)"></span>Pos H1000</span>
   <span class="sleg"><span class="sleg-dot" style="background:var(--cyan)"></span>Pos H100</span>
   <span class="sleg"><span class="sleg-dot" style="background:var(--gold)"></span>Pos H10</span>
   <span class="sleg"><span class="sleg-dot" style="background:var(--green)"></span>Pos H1</span>
@@ -504,7 +519,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 <!-- MAIN -->
 <div class="two-col">
   <div>
-    <div class="sh"><h2>จัดอันดับ 3 ตัวตรง</h2><span class="sn" id="subNote">—</span></div>
+    <div class="sh"><h2 id="rankH">จัดอันดับ 3 ตัวตรง</h2><span class="sn" id="subNote">—</span></div>
     <div class="twrap">
       <table>
         <thead><tr>
@@ -716,12 +731,21 @@ const LAO=`
 const LOTS={
   hanoi:{a:'หวยฮานอย',b:'รัฐบาล',flag:'🇻🇳',file:'hanoi',key:'hanoi-draws',main:'#main',add:'#add',weekdays:false,
     base:HANOI.map((t,i)=>[addDays(HANOI_LAST,-i),t,''])},
-  lao:{a:'หวยลาว',b:'พัฒนา',flag:'🇱🇦',file:'lao',key:'lao-draws',main:'#lao',add:'#lao-add',weekdays:true, // ออกจันทร์ถึงศุกร์
+  lao:{a:'หวยลาว',b:'พัฒนา',flag:'🇱🇦',file:'lao',key:'lao-draws',main:'#lao',add:'#lao-add',weekdays:true,main4:'#lao4', // ออกจันทร์ถึงศุกร์
     base:LAO},
 };
+// N = จำนวนหลักที่วิเคราะห์ (3 หรือ 4) เลข 4 ตัว = หลักแรกของ 2 ตัวล่าง ต่อหน้า 3 ตัวบน (มีเฉพาะหวยลาว)
+// ตารางตำแหน่งเรียงจากหลักซ้ายสุด slot = ชื่อแถบน้ำหนัก (wK, wP0, ...)
+const SLOTS={
+  3:[['P0','หลักร้อย','--cyan','#e8272a','232,39,42','h100'],['P1','หลักสิบ','--gold','#f5c518','245,197,24','h10'],['P2','หลักหน่วย','--green','#1fa856','31,168,86','h1']],
+};
+SLOTS[4]=[['K','หลักพัน','--pink','#ff6fb5','255,111,181','h1000'],...SLOTS[3]];
+let N=3;
+const num4=(t,b)=>b?b[0]+t:'';
 let LOT,BASE,BASE_LAST,DB_KEY;
 function setLot(id){LOT=LOTS[id];BASE=LOT.base;BASE_LAST=BASE[0][0];DB_KEY=LOT.key;}
 setLot(/^#lao/.test(location.hash)?'lao':'hanoi');
+if(location.hash===LOT.main4)N=4;
 
 // ── งวดที่ผู้ใช้บันทึกเอง เก็บใน localStorage: {'2026-12-30':['123','45']} ──
 function dbRead(){
@@ -742,8 +766,9 @@ function dbDraws(){return Object.entries(dbRead()).filter(([d])=>d>BASE_LAST).so
 let DRAWS,LAST_DRAW,RAW,ALL,TOTAL,FREQ_MAX,FREQ_MIN,POSRAW,POSTOTAL,POSPROB,HOT_RANK,HOTDIG,DFALL,DFALL_MAX,SUMSTAT,SUMMAX,SUM_MEAN,SUM_STD,HOT_SUM_SET;
 function loadData(){
 const mine=dbDraws();
-DRAWS=[...mine.map(x=>x[1][0]),...BASE.map(x=>x[1])];
-LAST_DRAW=thDate(mine.length?mine[0][0]:BASE_LAST);
+const all=[...mine.map(([d,[t,b]])=>[d,t,b]),...BASE].map(([d,t,b])=>[d,N===4?num4(t,b):t]).filter(x=>x[1]);
+DRAWS=all.map(x=>x[1]);
+LAST_DRAW=thDate(all[0][0]);
 RAW=(()=>{
   const c=new Map();
   for(const k of DRAWS)c.set(k,(c.get(k)||0)+1);
@@ -756,8 +781,8 @@ FREQ_MAX=Math.max(...RAW.values());
 FREQ_MIN=Math.min(...RAW.values());
 
 // ── Position raw counts ──
-POSRAW=[new Array(10).fill(0),new Array(10).fill(0),new Array(10).fill(0)];
-for(const[num,freq]of RAW) for(let p=0;p<3;p++) POSRAW[p][parseInt(num[p])]+=freq;
+POSRAW=Array.from({length:N},()=>new Array(10).fill(0));
+for(const[num,freq]of RAW) for(let p=0;p<N;p++) POSRAW[p][parseInt(num[p])]+=freq;
 POSTOTAL=POSRAW.map(a=>a.reduce((s,v)=>s+v,0));
 // Normalized pos probability
 POSPROB=POSRAW.map((arr,p)=>{const t=POSTOTAL[p]||1;return arr.map(v=>v/t);});
@@ -776,15 +801,19 @@ for(const[num,freq]of RAW) for(const c of num) DFALL[parseInt(c)]+=freq;
 DFALL_MAX=Math.max(...DFALL,1);
 
 // ── Sum stats ──
-SUMSTAT=new Array(28).fill(0);
+SUMSTAT=new Array(9*N+1).fill(0);
 for(const[n,f]of RAW) SUMSTAT[n.split('').reduce((a,c)=>a+parseInt(c),0)]+=f;
 SUMMAX=Math.max(...SUMSTAT,1);
-SUM_MEAN=SUMSTAT.reduce((a,b)=>a+b,0)/28;
-SUM_STD=Math.sqrt(SUMSTAT.reduce((a,v)=>a+Math.pow(v-SUM_MEAN,2),0)/28)||1;
+SUM_MEAN=SUMSTAT.reduce((a,b)=>a+b,0)/SUMSTAT.length;
+SUM_STD=Math.sqrt(SUMSTAT.reduce((a,v)=>a+Math.pow(v-SUM_MEAN,2),0)/SUMSTAT.length)||1;
 HOT_SUM_SET=new Set(SUMSTAT.map((v,i)=>({v,i})).filter(x=>(x.v-SUM_MEAN)/SUM_STD>0.5).sort((a,b)=>b.v-a.v).slice(0,8).map(x=>x.i));
 
 // Update header
-document.getElementById('hdrSub').textContent=`วิเคราะห์ 3 ตัวบน · ${DRAWS.length.toLocaleString('en-US')} งวด · ${TOTAL} เลขที่ไม่ซ้ำ · ถึงงวด ${LAST_DRAW}`;
+document.getElementById('hdrSub').textContent=`วิเคราะห์ ${N===4?'4 ตัว':'3 ตัวบน'} · ${DRAWS.length.toLocaleString('en-US')} งวด · ${TOTAL} เลขที่ไม่ซ้ำ · ถึงงวด ${LAST_DRAW}`;
+if(N===4){
+  const once=[...RAW.values()].filter(v=>v===1).length;
+  document.getElementById('note4').textContent=`เลข 4 ตัวมีได้ 10,000 แบบ แต่มีข้อมูล ${DRAWS.length} งวด จาก ${TOTAL} เลขที่เคยออก มี ${once} เลขที่ออกแค่ครั้งเดียว อันดับในกลุ่มนี้จึงต่างกันที่คะแนนรายหลักและโบนัสเท่านั้น`;
+}
 document.getElementById('kTotal').textContent=TOTAL;
 document.getElementById('kMaxF').textContent=FREQ_MAX;
 // top num
@@ -794,8 +823,15 @@ document.getElementById('topCntBadge').textContent=FREQ_MAX+' ครั้ง';
 }
 
 function dsum(n){return n.split('').reduce((a,c)=>a+parseInt(c),0);}
-function patType(n){const d=n.split('');if(d[0]===d[1]&&d[1]===d[2])return'AAA';if(d[0]===d[1]||d[1]===d[2]||d[0]===d[2])return'AAB';return'ABC';}
-function isSeq(n){const[a,b,c]=n.split('').map(Number);return(b===a+1&&c===b+1)||(b===a-1&&c===b-1);}
+// 4 ตัว: AAAA, AAAB (เหมือน 3), AABB (สองคู่), AABC (หนึ่งคู่), ABCD โดยไม่สนตำแหน่ง
+const PATS={3:['ABC','AAB','AAA'],4:['ABCD','AABC','AABB','AAAB','AAAA']};
+function patType(n){
+  if(n.length===4)return{4:'AAAA',31:'AAAB',22:'AABB',211:'AABC',1111:'ABCD'}[[...new Set(n)].map(d=>n.split(d).length-1).sort().reverse().join('')];
+  const d=n.split('');if(d[0]===d[1]&&d[1]===d[2])return'AAA';if(d[0]===d[1]||d[1]===d[2]||d[0]===d[2])return'AAB';return'ABC';
+}
+// โบนัสตามรูปแบบ: เหมือนกันตั้งแต่ 3 ตัว = 6%, มีคู่ = 3%
+const patBig=t=>t.startsWith('AAA'),patPair=t=>/^AAB/.test(t);
+function isSeq(n){const d=n.split('').map(Number);return[1,-1].some(k=>d.every((x,i)=>!i||x===d[i-1]+k));}
 
 loadData();
 
@@ -805,9 +841,7 @@ loadData();
 function getW(){
   return{
     f:parseInt(document.getElementById('wFreq').value)/100,
-    p0:parseInt(document.getElementById('wP0').value)/100,
-    p1:parseInt(document.getElementById('wP1').value)/100,
-    p2:parseInt(document.getElementById('wP2').value)/100,
+    p:SLOTS[N].map(x=>parseInt(document.getElementById('w'+x[0]).value)/100),
     s:parseInt(document.getElementById('wSum').value)/100,
   };
 }
@@ -831,10 +865,10 @@ function bonusFn(num){
   let b=0;
   if(document.getElementById('usePatBonus').checked){
     const pt=patType(num);
-    if(pt==='AAA')b+=0.06;else if(pt==='AAB')b+=0.03;
+    if(patBig(pt))b+=0.06;else if(patPair(pt))b+=0.03;
   }
   if(document.getElementById('useHotBonus').checked){
-    for(let p=0;p<3;p++){
+    for(let p=0;p<N;p++){
       const r=HOT_RANK[p][parseInt(num[p])];
       if(r===0)b+=0.04;else if(r<=2)b+=0.02;
     }
@@ -846,16 +880,14 @@ function bonusFn(num){
 
 function scoreNum(num){
   const w=getW();
-  const tot=w.f+w.p0+w.p1+w.p2+w.s||1;
+  const tot=w.p.reduce((a,v)=>a+v,w.f)+w.s||1;
   const fs=freqScore(num);
-  const ps0=posScore(num,0);
-  const ps1=posScore(num,1);
-  const ps2=posScore(num,2);
+  const ps=w.p.map((_,p)=>posScore(num,p));
   const ss=sumScore(num);
   const bonus=bonusFn(num);
-  const weighted=(w.f*fs+w.p0*ps0+w.p1*ps1+w.p2*ps2+w.s*ss)/tot;
+  const weighted=(w.p.reduce((a,v,p)=>a+v*ps[p],w.f*fs)+w.s*ss)/tot;
   const final=weighted*(1+bonus);
-  return{fs,ps0,ps1,ps2,ss,bonus,final,w,tot};
+  return{fs,ps,ss,bonus,final,w,tot};
 }
 
 function buildRows(){
@@ -870,12 +902,12 @@ function buildRows(){
     else if(freq>=5)tags.push({c:'hot',t:`⭐×${freq}`});
     else if(freq>=4)tags.push({c:'warm',t:`×${freq}`});
     else if(freq>=3)tags.push({c:'cool',t:`×${freq}`});
-    let hc=0;for(let p=0;p<3;p++)if(HOT_RANK[p][parseInt(num[p])]===0)hc++;
-    if(hc===3)tags.push({c:'hot',t:'3pos★'});
+    let hc=0;for(let p=0;p<N;p++)if(HOT_RANK[p][parseInt(num[p])]===0)hc++;
+    if(hc>=3)tags.push({c:'hot',t:hc+'pos★'});
     else if(hc===2)tags.push({c:'warm',t:'2pos★'});
     const pt=patType(num);
-    if(pt==='AAA')tags.push({c:'cyant',t:'AAA'});
-    else if(pt==='AAB')tags.push({c:'purpt',t:'AAB'});
+    if(patBig(pt))tags.push({c:'cyant',t:pt});
+    else if(patPair(pt))tags.push({c:'purpt',t:pt});
     if(isSeq(num))tags.push({c:'cyant',t:'SEQ'});
     if(HOT_SUM_SET.has(dsum(num)))tags.push({c:'cool',t:`∑${dsum(num)}`});
     return{num,freq,bd,tags,hc};
@@ -946,10 +978,10 @@ function renderDigitGrid(){
 }
 
 function renderPosStats(){
-  const posNames=['หลักร้อย','หลักสิบ','หลักหน่วย'];
-  const posColors=['#e8272a','#f5c518','#1fa856'];
+  const posNames=SLOTS[N].map(x=>x[1]);
+  const posColors=SLOTS[N].map(x=>x[3]);
   let h='';
-  for(let p=0;p<3;p++){
+  for(let p=0;p<N;p++){
     const sorted=HOTDIG[p];const mx=sorted[0].v;
     h+=`<div class="pos-lbl" style="color:${posColors[p]}">${posNames[p]} — เด่น: ${sorted.slice(0,3).map(x=>x.d).join(' · ')}</div>`;
     for(const{d,v} of sorted){
@@ -981,7 +1013,7 @@ function renderSumChart(){
 }
 
 function renderPatChart(){
-  const pc={ABC:0,AAB:0,AAA:0};
+  const pc=Object.fromEntries(PATS[N].map(k=>[k,0]));
   for(const[n,f]of RAW)pc[patType(n)]+=f;
   const tot=Object.values(pc).reduce((a,b)=>a+b,0)||1;
   const seqC=[...RAW.keys()].filter(isSeq).length;
@@ -1010,7 +1042,7 @@ function renderFreqDist(){
 function renderTable(){
   const minF=parseInt(document.getElementById('minFreq').value)||0;
   const topN=parseInt(document.getElementById('topN').value)||9999;
-  const q=(document.getElementById('searchQ').value||'').trim().replace(/\D/g,'').replace(/^\d{1,2}$/,m=>m.padStart(3,'0'));
+  const q=(document.getElementById('searchQ').value||'').trim().replace(/\D/g,'').replace(/^\d+$/,m=>m.padStart(N,'0'));
 
   const filtered=MODEL.rows.filter(r=>r.freq>=minF).slice(0,topN);
   document.getElementById('rankNote').textContent=`แสดง ${filtered.length} จาก ${TOTAL} เลข`;
@@ -1049,20 +1081,16 @@ function renderTable(){
 
     // stacked bar
     const seg_f=(w.f/tot)*bd.fs;
-    const seg_p0=(w.p0/tot)*bd.ps0;
-    const seg_p1=(w.p1/tot)*bd.ps1;
-    const seg_p2=(w.p2/tot)*bd.ps2;
+    const seg_p=w.p.map((v,p)=>(v/tot)*bd.ps[p]);
     const seg_s=(w.s/tot)*bd.ss;
     const seg_b=bd.bonus*0.06;
-    const segSum=Math.max(seg_f+seg_p0+seg_p1+seg_p2+seg_s+seg_b,0.001);
+    const segSum=Math.max(seg_p.reduce((a,v)=>a+v,seg_f)+seg_s+seg_b,0.001);
     const sw=v=>Math.max(0,(v/segSum)*100).toFixed(1);
 
     const barHtml=`<div class="score-wrap">
       <div class="score-stack">
         <div class="ss-seg" style="width:${sw(seg_f)}%;background:var(--red2);opacity:.85"></div>
-        <div class="ss-seg" style="width:${sw(seg_p0)}%;background:var(--cyan);opacity:.8"></div>
-        <div class="ss-seg" style="width:${sw(seg_p1)}%;background:var(--gold);opacity:.8"></div>
-        <div class="ss-seg" style="width:${sw(seg_p2)}%;background:var(--green);opacity:.75"></div>
+        ${seg_p.map((v,p)=>`<div class="ss-seg" style="width:${sw(v)}%;background:var(${SLOTS[N][p][2]});opacity:${p===N-1?.75:.8}"></div>`).join('\n        ')}
         <div class="ss-seg" style="width:${sw(seg_s)}%;background:var(--orange);opacity:.75"></div>
         <div class="ss-seg" style="width:${sw(seg_b)}%;background:var(--purple);opacity:.75"></div>
       </div>
@@ -1075,7 +1103,7 @@ function renderTable(){
     const digHtml=r.num.split('').map((d,p)=>{
       const isTop=HOT_RANK[p][parseInt(d)]===0;
       const isTop3=HOT_RANK[p][parseInt(d)]<=2;
-      const c=[['232,39,42'],['245,197,24'],['31,168,86']];
+      const c=SLOTS[N].map(x=>x[4]);
       const bg=isTop?`rgba(${c[p]},.2)`:isTop3?`rgba(${c[p]},.08)`:'transparent';
       const bdr=isTop?`1px solid rgba(${c[p]},.45)`:isTop3?`1px solid rgba(${c[p]},.18)`:'1px solid transparent';
       return`<span style="background:${bg};border:${bdr};padding:1px 4px;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700">${d}</span>`;
@@ -1098,7 +1126,7 @@ function renderTable(){
     const rObj=MODEL.rows.find(r=>r.num===q);
     if(rObj){
       const bd=rObj.bd;
-      sr.innerHTML=`<span class="shit">${q}</span> → อันดับ <span class="shit">${searchRank>0?searchRank:'>'+topN}</span> | ออก ${rObj.freq}× | Freq: ${(bd.fs*100).toFixed(1)}% | Pos avg: ${((bd.ps0+bd.ps1+bd.ps2)/3*100).toFixed(1)}% | Bonus: +${(bd.bonus*100).toFixed(1)}% | รวม: ${rObj.pct.toFixed(2)}%`;
+      sr.innerHTML=`<span class="shit">${q}</span> → อันดับ <span class="shit">${searchRank>0?searchRank:'>'+topN}</span> | ออก ${rObj.freq}× | Freq: ${(bd.fs*100).toFixed(1)}% | Pos avg: ${(bd.ps.reduce((a,v)=>a+v,0)/N*100).toFixed(1)}% | Bonus: +${(bd.bonus*100).toFixed(1)}% | รวม: ${rObj.pct.toFixed(2)}%`;
       sr.classList.add('show');
       setTimeout(()=>{const el=document.getElementById('srow');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},100);
     }else{
@@ -1112,11 +1140,11 @@ function renderTable(){
 //  WEIGHT / PRESET / FORMULA
 // ══════════════════════════════════════════════
 function onSlide(){
-  ['Freq','P0','P1','P2','Sum'].forEach(id=>{
+  ['Freq','K','P0','P1','P2','Sum'].forEach(id=>{
     document.getElementById('v'+id).textContent=document.getElementById('w'+id).value+'%';
   });
   const w=getW();
-  const tot=Math.round((w.f+w.p0+w.p1+w.p2+w.s)*100);
+  const tot=Math.round((w.p.reduce((a,v)=>a+v,w.f)+w.s)*100);
   const el=document.getElementById('totalW');
   el.textContent=tot+'%';
   el.className=Math.abs(tot-100)<=5?'wt-ok':'wt-err';
@@ -1136,8 +1164,21 @@ const PRESETS={
   sum:     {wFreq:20,wP0:18,wP1:17,wP2:17,wSum:28},
 };
 
+// สูตรชุดเดียวกันสำหรับ 4 ตัว แบ่งน้ำหนักตำแหน่งเป็น 4 หลัก
+const PRESETS4={
+  balanced:{wFreq:50,wK:14,wP0:12,wP1:12,wP2:12,wSum:0},
+  freq:    {wFreq:70,wK:9, wP0:7, wP1:7, wP2:7, wSum:0},
+  pos:     {wFreq:5, wK:24,wP0:24,wP1:24,wP2:23,wSum:0},
+  h1000:   {wFreq:20,wK:50,wP0:10,wP1:10,wP2:10,wSum:0},
+  h100:    {wFreq:20,wK:10,wP0:50,wP1:10,wP2:10,wSum:0},
+  h10:     {wFreq:20,wK:10,wP0:10,wP1:50,wP2:10,wSum:0},
+  h1:      {wFreq:20,wK:10,wP0:10,wP1:10,wP2:50,wSum:0},
+  fp:      {wFreq:20,wK:20,wP0:20,wP1:20,wP2:20,wSum:0},
+  sum:     {wFreq:20,wK:13,wP0:13,wP1:13,wP2:13,wSum:28},
+};
+
 function applyPreset(key){
-  const p=PRESETS[key];if(!p)return;
+  const p=(N===4?PRESETS4:PRESETS)[key];if(!p)return;
   for(const[id,v]of Object.entries(p)) document.getElementById(id).value=v;
   onSlide();
   document.getElementById('pre_'+key)?.classList.add('active');
@@ -1145,19 +1186,17 @@ function applyPreset(key){
 }
 
 function applyFormulaSelect(){
-  const map={BALANCED:'balanced',FREQ:'freq',POS:'pos',H100:'h100',H10:'h10',H1:'h1'};
+  const map={BALANCED:'balanced',FREQ:'freq',POS:'pos',H1000:'h1000',H100:'h100',H10:'h10',H1:'h1'};
   const key=map[document.getElementById('formula').value];
   if(key)applyPreset(key);else run();
 }
 
 function updateFormulaBar(){
-  const w=getW();const tot=w.f+w.p0+w.p1+w.p2+w.s||1;
+  const w=getW();const tot=w.p.reduce((a,v)=>a+v,w.f)+w.s||1;
   document.getElementById('formulaBar').innerHTML=
     `<strong style="color:var(--cyan)">สูตรปัจจุบัน v3:</strong> &nbsp;
     Score = [<span style="color:var(--red2)">${(w.f*100).toFixed(0)}%·Freq<sub>linear</sub></span> +
-    <span style="color:var(--cyan)">${(w.p0*100).toFixed(0)}%·Pos₀</span> +
-    <span style="color:var(--gold)">${(w.p1*100).toFixed(0)}%·Pos₁</span> +
-    <span style="color:var(--green)">${(w.p2*100).toFixed(0)}%·Pos₂</span> +
+    ${w.p.map((v,p)=>`<span style="color:var(${SLOTS[N][p][2]})">${(v*100).toFixed(0)}%·Pos${'₀₁₂₃'[p]}</span>`).join(' +\n    ')} +
     <span style="color:var(--orange)">${(w.s*100).toFixed(0)}%·Sum</span>] ÷ ${(tot*100).toFixed(0)}% × (1+Bonus)
     &nbsp;|&nbsp; <span style="color:var(--green)">Linear Freq · Normalized Pos Prob</span>`;
 }
@@ -1167,26 +1206,26 @@ function updateFormulaBar(){
 // ══════════════════════════════════════════════
 function exportCSV(){
   if(!MODEL)return;
-  const cols=['rank','num','freq','total_pct','freq_score','pos_h100','pos_h10','pos_h1','sum_score','bonus','digit_sum','pattern','hot_pos'];
+  const cols=['rank','num','freq','total_pct','freq_score',...SLOTS[N].map(x=>'pos_'+x[5]),'sum_score','bonus','digit_sum','pattern','hot_pos'];
   const data=[cols.join(',')];
   MODEL.rows.forEach((r,i)=>{
     const bd=r.bd;
-    data.push([i+1,r.num,r.freq,r.pct.toFixed(4),(bd.fs*100).toFixed(4),(bd.ps0*100).toFixed(4),(bd.ps1*100).toFixed(4),(bd.ps2*100).toFixed(4),(bd.ss*100).toFixed(4),(bd.bonus*100).toFixed(4),dsum(r.num),patType(r.num),r.hc].join(','));
+    data.push([i+1,r.num,r.freq,r.pct.toFixed(4),(bd.fs*100).toFixed(4),...bd.ps.map(v=>(v*100).toFixed(4)),(bd.ss*100).toFixed(4),(bd.bonus*100).toFixed(4),dsum(r.num),patType(r.num),r.hc].join(','));
   });
-  dl('\uFEFF'+data.join('\n'),LOT.file+'_v3.csv','text/csv;charset=utf-8');
+  dl('\uFEFF'+data.join('\n'),LOT.file+(N===4?'4':'')+'_v3.csv','text/csv;charset=utf-8');
 }
 function exportTXT(){
   if(!MODEL)return;
-  const hdr=[`=== ${LOT.a} Expert v3 — ${TOTAL} เลข ===`,`วันที่: ${new Date().toLocaleString('th-TH')}`,'','#      เลข   ×   รวม%    Freq%  PosAvg%','-'.repeat(48)];
+  const hdr=[`=== ${LOT.a}${N===4?' 4 ตัว':''} Expert v3 — ${TOTAL} เลข ===`,`วันที่: ${new Date().toLocaleString('th-TH')}`,'','#      เลข   ×   รวม%    Freq%  PosAvg%','-'.repeat(48)];
   const lines=MODEL.rows.map((r,i)=>{
-    const bd=r.bd;const pa=((bd.ps0+bd.ps1+bd.ps2)/3*100).toFixed(1);
+    const bd=r.bd;const pa=(bd.ps.reduce((a,v)=>a+v,0)/N*100).toFixed(1);
     return`${String(i+1).padStart(5)}   ${r.num}  ${String(r.freq).padStart(2)}×  ${r.pct.toFixed(2)}%   ${(bd.fs*100).toFixed(1)}%   ${pa}%`;
   });
-  dl([...hdr,...lines].join('\n'),LOT.file+'_v3.txt','text/plain;charset=utf-8');
+  dl([...hdr,...lines].join('\n'),LOT.file+(N===4?'4':'')+'_v3.txt','text/plain;charset=utf-8');
 }
 function copyTop100(){
   if(!MODEL)return;
-  const lines=[LOT.a+' Expert v3 — Top 100','#|เลข|×|รวม%'];
+  const lines=[LOT.a+(N===4?' 4 ตัว':'')+' Expert v3 — Top 100','#|เลข|×|รวม%'];
   MODEL.rows.slice(0,100).forEach((r,i)=>lines.push(`${i+1}|${r.num}|${r.freq}×|${r.pct.toFixed(2)}%`));
   navigator.clipboard.writeText(lines.join('\n')).then(()=>alert('✅ คัดลอก Top 100 แล้ว'));
 }
@@ -1241,6 +1280,7 @@ $('dbForm').addEventListener('submit',e=>{
   if(d>todayIso())return say('dbMsg','วันที่นี้ยังมาไม่ถึง');
   if(!/^\d{3}$/.test(t)){$('dbTop').focus();return say('dbMsg','ใส่เลข 3 ตัวบนให้ครบ 3 หลัก');}
   if(b&&!/^\d{2}$/.test(b)){$('dbBot').focus();return say('dbMsg','ใส่เลข 2 ตัวล่างให้ครบ 2 หลัก หรือเว้นว่างไว้');}
+  if(LOT.main4&&b&&b[1]!==t[0]&&!confirm(`หวยลาวทุกงวดที่ผ่านมา หลักหลังของ 2 ตัวล่างตรงกับหลักแรกของ 3 ตัวบน แต่ ${t} กับ ${b} ไม่ตรงกัน บันทึกตามนี้ไหม`))return;
   const db=dbRead(),old=db[d];
   if(old&&(old[0]!==t||old[1]!==b)&&!confirm(`งวด ${thDate(d)} บันทึกไว้เป็น ${old.filter(Boolean).join(' / ')} แล้ว เปลี่ยนเป็น ${[t,b].filter(Boolean).join(' / ')} ไหม`))return;
   db[d]=[t,b];
@@ -1248,7 +1288,7 @@ $('dbForm').addEventListener('submit',e=>{
   navigator.storage?.persist?.().catch(()=>{});
   $('dbTop').value=$('dbBot').value='';
   refresh();nextDate();$('dbTop').focus();
-  say('dbMsg',`บันทึก ${t} งวด ${thDate(d)} แล้ว เลขนี้ออกรวม ${RAW.get(t)} ครั้ง`,true);
+  say('dbMsg',`บันทึก ${t} งวด ${thDate(d)} แล้ว เลขนี้ออกรวม ${RAW.get(t)} ครั้ง${LOT.main4&&!b?' (ไม่มี 2 ตัวล่าง งวดนี้จึงยังไม่นับในหน้า 4 ตัว)':''}`,true);
 });
 ['dbTop','dbBot'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');}));
 $('dbDate').addEventListener('input',showDate);
@@ -1290,32 +1330,44 @@ $('dbFile').addEventListener('change',async e=>{
 });
 window.addEventListener('storage',e=>{if(e.key===DB_KEY)refresh();});
 function showLot(){
-  document.title=`${LOT.a} Expert v3 — วิเคราะห์ 3 ตัวบน`;
+  document.title=`${LOT.a} Expert v3 — วิเคราะห์ ${N===4?'4 ตัว':'3 ตัวบน'}`;
+  document.body.classList.toggle('n4',N===4);
+  $('optK').hidden=$('optK').disabled=N!==4;
+  $('searchQ').maxLength=N;$('searchQ').placeholder=N===4?'เช่น 1480':'เช่น 177';
+  $('rankH').textContent=`จัดอันดับ ${N} ตัวตรง`;
+  $('patLbl1').textContent=N===4?'เหมือน 3 ตัวขึ้นไป +6% / มีคู่ +3%':'AAA +6% / AAB +3%';
+  $('patLbl2').textContent=N===4?'เหมือน 3 ตัวขึ้นไป +6% · มีคู่ +3%':'AAA +6% · AAB +3%';
+  [0,1].forEach(i=>$('kL'+i).textContent='เด่น '+SLOTS[N][i][1]);
+  $('dbBotLbl').textContent=LOT.main4?'2 ตัวล่าง (ใช้ในหน้า 4 ตัว)':'2 ตัวล่าง (ไม่ใส่ก็ได้)';
   $('lotA').textContent=LOT.a;$('lotB').textContent=LOT.b;
   $('lotTag').textContent=`${LOT.a} ${LOT.b}`;$('lotFoot').textContent=`${LOT.flag} ${LOT.a} ${LOT.b}`;
-  const[m,a]=$('pageMenu').children;m.hash=LOT.main;a.hash=LOT.add;
+  const[m,m4,a]=$('pageMenu').children;m.hash=LOT.main;a.hash=LOT.add;
+  m.textContent=LOT.main4?'📊 วิเคราะห์ 3 ตัว':'📊 วิเคราะห์เลข';m4.hidden=!LOT.main4;$('pageMenu').classList.toggle('three',!!LOT.main4);
   document.querySelectorAll('.lots a').forEach(x=>LOTS[x.dataset.lot]===LOT?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));
 }
 function route(){
   const id=/^#lao/.test(location.hash)?'lao':'hanoi';
-  if(LOTS[id]!==LOT){
-    setLot(id);
+  const n=location.hash===LOTS[id].main4?4:3,newN=n!==N;
+  if(LOTS[id]!==LOT||newN){
+    setLot(id);N=n;
     ['searchQ','dbTop','dbBot'].forEach(x=>$(x).value='');
     ['dbMsg','dbMsg2'].forEach(x=>say(x,'',true));
-    refresh();nextDate();
+    loadData();
+    if(newN){$('formula').value='BALANCED';applyPreset('balanced');}else run();
+    renderDb();nextDate();
   }
   showLot();
   const add=location.hash===LOT.add;
   $('viewAdd').hidden=!add;$('viewMain').hidden=add;
-  document.querySelectorAll('#pageMenu a').forEach(a=>(a.hash===LOT.add)===add?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const cur=add?LOT.add:N===4?LOT.main4:LOT.main;
+  document.querySelectorAll('#pageMenu a').forEach(a=>a.hash===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   window.scrollTo({top:0,behavior:'instant'});
 }
 window.addEventListener('hashchange',route);
 
 window.addEventListener('scroll',()=>document.getElementById('stbtn').classList.toggle('show',window.scrollY>400));
 
-onSlide();
-run();
+if(N===4)applyPreset('balanced');else{onSlide();run();}
 renderDb();nextDate();route();
 </script>
 </body>
