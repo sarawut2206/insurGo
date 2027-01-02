@@ -74,7 +74,7 @@ body:not(.n4) .k4,body.n2 .k3{display:none!important}
 .cards h2{font-size:22px}
 .bsum{margin-bottom:16px}.bsum .big{font-size:34px;font-weight:800;color:var(--text);line-height:1.3}.bsum .big small{font-size:15px;font-weight:600;color:var(--text2)}
 #bBox td:last-child,#bBox th:last-child{text-align:left;white-space:normal}#bBox td{vertical-align:top}#bBox table{table-layout:fixed}#bBox th:first-child{width:24%}#bBox th:last-child{width:26%}
-#viewBack .bh{font-size:20px;margin:22px 0 10px}#bBox td b{font-size:22px}#bBox td b.no{color:var(--text2)}#bBox tr.ok td{background:rgba(46,204,113,.1)}#bBox summary{margin-top:0}#bBox .hit,#bBox mark{color:#2ecc71;font-weight:700;background:none}#bBox mark{outline:2px solid #2ecc71;padding:0 3px}
+#bDig,#bWay{margin-top:16px;margin-bottom:16px}.dg{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:6px 0 16px}.dg div{background:var(--bg);border:1px solid var(--border);text-align:center;padding:6px 0}.dg div.top{border-color:var(--gold)}.dg b{display:block;font-size:22px}.dg .top b{color:var(--gold)}.dg small{font-size:12px;color:var(--text2)}@media(max-width:760px){.dg{grid-template-columns:repeat(5,1fr)}}#bWay table{table-layout:fixed}#bWay td,#bWay th{white-space:normal;text-align:left;vertical-align:top}#bWay th:first-child{width:48%}#bWay tr.best td{background:rgba(245,197,24,.1)}#bWay summary{margin-top:0}#viewBack .bh{font-size:20px;margin:22px 0 10px}#bBox td b{font-size:22px}#bBox td b.no{color:var(--text2)}#bBox tr.ok td{background:rgba(46,204,113,.1)}#bBox summary{margin-top:0}#bBox .hit,#bBox mark{color:#2ecc71;font-weight:700;background:none}#bBox mark{outline:2px solid #2ecc71;padding:0 3px}
 .bsw{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.bsw .mini[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#000;font-weight:700}
 .cards .db-form{grid-template-columns:1fr 1fr}.cards .db-form .d,.cards .db-form .btn{grid-column:1/-1}
 .cards .db-form .btn{margin-top:0;font-size:17px;background:var(--lc);border-color:var(--lc);color:#fff}
@@ -324,6 +324,8 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   <div class="cards bsum" id="bSum300"></div>
   <h2 class="bh">500 งวดล่าสุด</h2>
   <div class="cards bsum" id="bSum500"></div>
+  <div class="box" id="bDig"></div>
+  <div class="box" id="bWay"></div>
   <div class="box" id="bBox"></div>
 </section>
 
@@ -1840,12 +1842,74 @@ function backStat(b,n){
   return{rows,hit:rows.filter(x=>x.rank).length,exp:rows.reduce((s,x)=>s+x.pick.length/1000,0),peek:rows.filter(x=>x.now).length};
 }
 const BASE_LEN=Object.fromEntries(Object.entries(LOTS).map(([k,l])=>[k,l.base.length]));
+// วิธีจัดอันดับครบ 1,000 เลข คะแนนมาก = เลือกก่อน ใช้เฉพาะผลก่อนหน้า (H ล่าสุดอยู่หน้า)
+const WAY_K=[300,600],WAY={};
+const DIG=Array.from({length:1000},(_,i)=>[i/100|0,(i/10|0)%10,i%10]),SORTED=DIG.map(d=>{const s=[...d].sort();return s[0]*100+s[1]*10+s[2];});
+const PAIRS=[[0,1],[1,2],[0,2]];
+function posCount(H){const P=[0,1,2].map(()=>Array(10).fill(1));for(const x of H)for(let p=0;p<3;p++)P[p][DIG[x][p]]++;return P;}
+const hotPos=H=>{const P=posCount(H).map(r=>r.map(Math.log));return DIG.map(d=>P[0][d[0]]+P[1][d[1]]+P[2][d[2]]);};
+function pairScore(H){
+  const Q=PAIRS.map(()=>Array(100).fill(.5));
+  for(const x of H)PAIRS.forEach(([a,b],i)=>Q[i][DIG[x][a]*10+DIG[x][b]]++);
+  const L=Q.map(r=>r.map(Math.log));return DIG.map(d=>PAIRS.reduce((s,[a,b],i)=>s+L[i][d[a]*10+d[b]],0));
+}
+const neg=a=>a.map(x=>-x);
+const WAYS=[
+  ['เลขเด่นประจำหลัก ทุกงวดก่อนหน้า',H=>hotPos(H)],
+  ['เลขเด่นประจำหลัก 100 งวดก่อนหน้า',H=>hotPos(H.slice(0,100))],
+  ['เลขที่ออกน้อยประจำหลัก 100 งวดก่อนหน้า',H=>neg(hotPos(H.slice(0,100)))],
+  ['เลขที่หายไปนานสุดของแต่ละหลัก',H=>{const g=[0,1,2].map(p=>Array.from({length:10},(_,k)=>{const i=H.findIndex(x=>DIG[x][p]===k);return i<0?H.length:i;}));return DIG.map(d=>g[0][d[0]]+g[1][d[1]]+g[2][d[2]]);}],
+  ['เลขเด่นไม่แยกหลัก 200 งวดก่อนหน้า',H=>{const P=posCount(H.slice(0,200)),a=P[0].map((x,i)=>Math.log(x+P[1][i]+P[2][i]));return DIG.map(d=>a[d[0]]+a[d[1]]+a[d[2]]);}],
+  ['คู่เลขเด่น 100 งวดก่อนหน้า',H=>pairScore(H.slice(0,100))],
+  ['คู่เลขที่ออกน้อย 50 งวดก่อนหน้า',H=>neg(pairScore(H.slice(0,50)))],
+  ['ชุดเลขเดิมสลับตำแหน่ง 30 งวดก่อนหน้า',H=>{const h=H.slice(0,30),c=Array(1000).fill(0),s=hotPos(h);h.forEach(x=>c[SORTED[x]]++);return s.map((v,i)=>c[SORTED[i]]+v/1000);}]
+];
+// คะแนนเท่ากัน: เลขที่เคยออกบ่อยกว่าก่อน แล้วเรียงตามเลข (ปัดเศษกันผลต่างของทศนิยม)
+function wayScore(f,H,c){return f(H).map((v,i)=>Math.round((v+1e-6*c[i])*1e9));}
+async function calcWay(k){
+  const sig=BACK[k].sig;if(WAY[k]?.sig===sig)return;
+  const X=at(k,allDraws).map(x=>+x[1]),c=Array(1000).fill(0),ranks=WAYS.map(()=>[]),n=BACK[k].rows.length;
+  X.forEach(x=>c[x]++);
+  const next=WAYS.map(([,f])=>{const s=wayScore(f,X,c);return s.map((_,i)=>i).sort((a,b)=>s[b]-s[a]||a-b).slice(0,WAY_K[1]).map(x=>String(x).padStart(3,'0'));});
+  for(let i=0;i<n;i++){
+    const w=X[i],H=X.slice(i+1);c[w]--;
+    WAYS.forEach(([,f],j)=>{const s=wayScore(f,H,c);let r=0;for(let q=0;q<1000;q++)if(s[q]>s[w]||(s[q]===s[w]&&q<w))r++;ranks[j].push(r);});
+    if(i%20===19)await new Promise(r=>setTimeout(r));
+  }
+  WAY[k]={sig,ranks,next};
+}
+function drawWay(){
+  const k=lotId(),b=BACK[k],w=WAY[k];
+  const sw=`<div class="bsw">${BACK_SPANS.map(s=>`<button class="mini" type="button" data-span="${s}" aria-pressed="${s===backSpan}">${s} งวดล่าสุด</button>`).join('')}</div>`;
+  if(!b){$('bDig').innerHTML=$('bWay').innerHTML='<p>กำลังคำนวณ…</p>';return;}
+  const rows=b.rows.slice(0,backSpan),n=rows.length;
+  $('bDig').innerHTML=`<h2>เลขเด่นประจำหลัก ${LOT.a}</h2><p>จำนวนครั้งที่แต่ละเลขออกในหลักนั้น เรียงจากมากไปน้อย กรอบทองคือ 3 อันดับแรก ถ้าออกเท่ากันหมดจะได้เลขละ ${n/10} ครั้ง</p>${sw}
+  ${['หลักร้อย','หลักสิบ','หลักหน่วย'].map((t,p)=>{const c=Array(10).fill(0);rows.forEach(x=>c[+x.w[p]]++);
+    return`<b>${t}</b><div class="dg">${c.map((v,d)=>[d,v]).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).map(([d,v],i)=>`<div class="${i<3?'top':''}"><b>${d}</b><small>${v} ครั้ง</small></div>`).join('')}</div>`;}).join('')}`;
+  if(!w||w.sig!==b.sig){$('bWay').innerHTML='<h2>เทียบวิธีคำนวณ</h2><p>กำลังลองแต่ละวิธี…</p>';return;}
+  const S=w.ranks.map(r=>WAY_K.map(K=>r.slice(0,n).filter(x=>x<K).length)),top=Math.max(...S.map(s=>s[0]),backStat(b,n).hit);
+  const pc=v=>`<b>${(v/n*100).toFixed(1)}%</b> <small>${v} งวด</small>`,rg=WAY_K.map(K=>luckRange(n,K/1000).map(v=>(v/n*100).toFixed(0)));
+  const old=backStat(b,n).hit;
+  $('bWay').innerHTML=`<h2>เทียบวิธีคำนวณ ${LOT.a}</h2><p>แต่ละงวดเลือกเลขจากผลก่อนหน้างวดนั้นเท่านั้น แล้วนับว่าตรงกี่งวดจาก ${n} งวดล่าสุด แถวสีทองคือวิธีที่ตรงมากสุดเมื่อเลือก 300 เลข</p>${sw}
+  <table><thead><tr><th>วิธี (กดดูเลขงวดหน้า)</th><th>เลือก 300 เลข</th><th>เลือก 600 เลข</th></tr></thead><tbody>
+  <tr class="${old===top?'best':''}"><td>สูตรเดิมของโปรแกรม (Balanced v3)</td><td>${pc(old)}</td><td>ไม่ครบ 600 เลข</td></tr>
+  ${WAYS.map(([t],j)=>`<tr class="${S[j][0]===top?'best':''}"><td><details data-way="${j}"><summary>${t}</summary><div class="tnums"></div></details></td><td>${pc(S[j][0])}</td><td>${pc(S[j][1])}</td></tr>`).join('')}
+  <tr><td>สุ่มเลือก</td><td><b>30%</b> <small>ปกติ ${rg[0][0]} ถึง ${rg[0][1]}%</small></td><td><b>60%</b> <small>ปกติ ${rg[1][0]} ถึง ${rg[1][1]}%</small></td></tr></tbody></table>
+  <p style="margin-top:14px">เปอร์เซ็นต์ที่ตรงขึ้นกับจำนวนเลขที่ซื้อเป็นหลัก จะให้ตรงราว 60% ต้องเลือกราว 600 เลขจาก 1,000 เลข ต้นทุนจึงเป็น 2 เท่าของ 300 เลข วิธีที่ได้มากสุดในตารางรู้ได้หลังเห็นผลแล้ว งวดต่อไปจึงมักกลับมาใกล้ค่าสุ่ม</p>`;
+}
+$('bWay').addEventListener('toggle',e=>{
+  const j=e.target.dataset?.way,el=e.target.querySelector?.('.tnums');
+  if(j===undefined||!e.target.open||el.innerHTML)return;
+  const a=WAY[lotId()].next[j];el.innerHTML=`<b>300 เลขแรก</b><br>${a.slice(0,300).join(' ')}<br><br><b>เพิ่มอีก 300 เลขให้ครบ 600</b><br>${a.slice(300).join(' ')}`;
+},true);
 async function renderBack(){
   const run=++backRun,ids=[lotId(),...Object.keys(LOTS).filter(k=>LOTS[k]!==LOT)];
   drawBack();
   for(const k of ids){await calcBack(k);if(run!==backRun)return;drawBack();}
+  await calcWay(ids[0]);if(run===backRun)drawWay();
 }
 function drawBack(){
+  drawWay();
   for(const span of BACK_SPANS)$('bSum'+span).innerHTML=Object.entries(LOTS).map(([k,l])=>{
     const b=BACK[k]&&backStat(BACK[k],span),on=l===LOT?' on':'';
     if(!b)return`<div class="box${on}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2><p>กำลังคำนวณ…</p></div>`;
@@ -1862,7 +1926,7 @@ function drawBack(){
   <table><thead><tr><th>งวดวันที่</th><th>เลขที่โปรแกรมเลือก</th><th>ผลที่ออกจริง</th></tr></thead><tbody>${b.rows.map((x,i)=>backOnly&&!x.rank?'':`<tr class="${x.rank?'ok':''}"><td>${shortDate(x.d)}</td><td><details data-i="${i}"><summary>${x.pick.slice(0,3).join(' ')} … ดู ${x.pick.length} เลข</summary><div class="tnums"></div></details></td><td><b class="${x.rank?'':'no'}">${x.w}</b> ${x.rank?`<span class="hit">✓ ตรง อันดับ ${x.rank}</span>`:'<span style="white-space:nowrap">ไม่ตรง</span>'}</td></tr>`).join('')}</tbody></table>
   <p style="margin-top:14px">ถ้าเอาอันดับ 300 ตัวแรกของวันนี้ไปเทียบกับ ${n} งวดเดิม จะตรงถึง ${b.peek} งวด แต่ตัวเลขนี้สูงเกินจริง เพราะอันดับวันนี้รวมผลของงวดเหล่านั้นไว้แล้ว เหมือนเห็นคำตอบก่อนเลือก${LOT.approx?' · '+LOT.note:''}</p>`;
 }
-$('bBox').addEventListener('click',e=>{const{only:o,span:s}=e.target.dataset;if(o!==undefined)backOnly=!!o;else if(s)backSpan=+s;else return;drawBack();});
+$('viewBack').addEventListener('click',e=>{const{only:o,span:s}=e.target.dataset;if(o!==undefined)backOnly=!!o;else if(s)backSpan=+s;else return;drawBack();});
 $('bBox').addEventListener('toggle',e=>{
   const i=e.target.dataset?.i,el=e.target.querySelector?.('.tnums');
   if(i===undefined||!e.target.open||el.innerHTML)return;
