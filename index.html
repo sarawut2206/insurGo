@@ -74,7 +74,7 @@ body:not(.n4) .k4,body.n2 .k3{display:none!important}
 .cards h2{font-size:22px}
 .bsum{margin-bottom:16px}.bsum .big{font-size:34px;font-weight:800;color:var(--text);line-height:1.3}.bsum .big small{font-size:15px;font-weight:600;color:var(--text2)}
 #bBox td:last-child,#bBox th:last-child{text-align:left;white-space:normal}#bBox td{vertical-align:top}#bBox table{table-layout:fixed}#bBox th:first-child{width:24%}#bBox th:last-child{width:26%}
-#bDig,#bWay{margin-top:16px;margin-bottom:16px}.dg{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:6px 0 16px}.dg div{background:var(--bg);border:1px solid var(--border);text-align:center;padding:6px 0}.dg div.top{border-color:var(--gold)}.dg b{display:block;font-size:22px}.dg .top b{color:var(--gold)}.dg small{font-size:12px;color:var(--text2)}@media(max-width:760px){.dg{grid-template-columns:repeat(5,1fr)}}#bWay table{table-layout:fixed}#bWay td,#bWay th{white-space:normal;text-align:left;vertical-align:top}#bWay th:first-child{width:48%}#bWay tr.best td{background:rgba(245,197,24,.1)}#bWay summary{margin-top:0}#viewBack .bh{font-size:20px;margin:22px 0 10px}#bBox td b{font-size:22px}#bBox td b.no{color:var(--text2)}#bBox tr.ok td{background:rgba(46,204,113,.1)}#bBox summary{margin-top:0}#bBox .hit,#bBox mark{color:#2ecc71;font-weight:700;background:none}#bBox mark{outline:2px solid #2ecc71;padding:0 3px}
+#bDig,#bDig4,#bWay,#bNext4{margin-top:16px;margin-bottom:16px}.dg{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:6px 0 16px}.dg div{background:var(--bg);border:1px solid var(--border);text-align:center;padding:6px 0}.dg div.top{border-color:var(--gold)}.dg b{display:block;font-size:22px}.dg .top b{color:var(--gold)}.dg small{font-size:12px;color:var(--text2)}@media(max-width:760px){.dg{grid-template-columns:repeat(5,1fr)}}#bWay table{table-layout:fixed}#bWay td,#bWay th{white-space:normal;text-align:left;vertical-align:top}#bWay th:first-child{width:48%}#bWay tr.best td{background:rgba(245,197,24,.1)}#bWay summary{margin-top:0}#viewBack .bh{font-size:20px;margin:22px 0 10px}#bBox td b{font-size:22px}#bBox td b.no{color:var(--text2)}#bBox tr.ok td{background:rgba(46,204,113,.1)}#bBox summary{margin-top:0}#bBox .hit,#bBox mark{color:#2ecc71;font-weight:700;background:none}#bBox mark{outline:2px solid #2ecc71;padding:0 3px}
 .bsw{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.bsw .mini[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#000;font-weight:700}
 .cards .db-form{grid-template-columns:1fr 1fr}.cards .db-form .d,.cards .db-form .btn{grid-column:1/-1}
 .cards .db-form .btn{margin-top:0;font-size:17px;background:var(--lc);border-color:var(--lc);color:#fff}
@@ -322,11 +322,19 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
     <p id="bLead"></p>
   </div>
   <div class="box" id="bNext"></div>
-  <h2 class="bh">300 งวดล่าสุด</h2>
+  <h2 class="bh"><span class="bk3">3 ตัวบน: </span>300 งวดล่าสุด</h2>
   <div class="cards bsum" id="bSum300"></div>
-  <h2 class="bh">500 งวดล่าสุด</h2>
+  <h2 class="bh"><span class="bk3">3 ตัวบน: </span>500 งวดล่าสุด</h2>
   <div class="cards bsum" id="bSum500"></div>
+  <div id="bFour">
+    <div class="box" id="bNext4"></div>
+    <h2 class="bh">4 ตัว: 300 งวดล่าสุด</h2>
+    <div class="cards bsum" id="bFour300"></div>
+    <h2 class="bh">4 ตัว: 500 งวดล่าสุด</h2>
+    <div class="cards bsum" id="bFour500"></div>
+  </div>
   <div class="box" id="bDig"></div>
+  <div class="box" id="bDig4"></div>
   <div class="box" id="bWay"></div>
   <div class="box" id="bBox"></div>
 </section>
@@ -1907,15 +1915,21 @@ async function calcWay(k){
   }
   WAY[k]={sig,ranks,next,old};
 }
+function digHtml(x,sw){
+  const k=lotId(),b=BACK[backKey(k,x)];if(!b)return'<p>กำลังคำนวณ…</p>';
+  const rows=b.rows.slice(0,backSpan),n=rows.length;
+  return`<h2>เลขเด่นประจำหลัก ${LOT.a} ${backName(k,x)}</h2><p>จำนวนครั้งที่แต่ละเลขออกในหลักนั้น เรียงจากมากไปน้อย กรอบทองคือ 3 อันดับแรก ถ้าออกเท่ากันหมดจะได้เลขละ ${n/10} ครั้ง</p>${sw}
+  ${SLOTS[+x[0]].map(([,t],p)=>{const c=Array(10).fill(0);rows.forEach(r=>c[+r.w[p]]++);
+    return`<b>${t}</b><div class="dg">${c.map((v,d)=>[d,v]).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).map(([d,v],i)=>`<div class="${i<3?'top':''}"><b>${d}</b><small>${v} ครั้ง</small></div>`).join('')}</div>`;}).join('')}`;
+}
 function drawWay(){
   const k=lotId(),b=BACK[backKey(k)],w=WAY[k],is3=BKIND==='3';
-  $('bWay').hidden=!is3;
+  $('bWay').hidden=!is3;$('bDig4').hidden=!is3||!backHas(k,'4');
   const sw=`<div class="bsw">${BACK_SPANS.map(s=>`<button class="mini" type="button" data-span="${s}" aria-pressed="${s===backSpan}">${s} งวดล่าสุด</button>`).join('')}</div>`;
+  if(!$('bDig4').hidden)$('bDig4').innerHTML=digHtml('4',sw);
   if(!b){$('bDig').innerHTML=$('bWay').innerHTML='<p>กำลังคำนวณ…</p>';return;}
   const rows=b.rows.slice(0,backSpan),n=rows.length;
-  $('bDig').innerHTML=`<h2>เลขเด่นประจำหลัก ${LOT.a} ${backName(k,BKIND)}</h2><p>จำนวนครั้งที่แต่ละเลขออกในหลักนั้น เรียงจากมากไปน้อย กรอบทองคือ 3 อันดับแรก ถ้าออกเท่ากันหมดจะได้เลขละ ${n/10} ครั้ง</p>${sw}
-  ${SLOTS[+BKIND[0]].map(([,t],p)=>{const c=Array(10).fill(0);rows.forEach(x=>c[+x.w[p]]++);
-    return`<b>${t}</b><div class="dg">${c.map((v,d)=>[d,v]).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).map(([d,v],i)=>`<div class="${i<3?'top':''}"><b>${d}</b><small>${v} ครั้ง</small></div>`).join('')}</div>`;}).join('')}`;
+  $('bDig').innerHTML=digHtml(BKIND,sw);
   if(!is3)return;
   if(!w||w.sig!==b.sig){$('bWay').innerHTML='<h2>เทียบวิธีคำนวณ</h2><p>กำลังลองแต่ละวิธี…</p>';return;}
   const old=w.old.slice(0,n).filter(Boolean).length,S=w.ranks.map(r=>WAY_K.map(K=>r.slice(0,n).filter(x=>x<K).length)),top=Math.max(...S.map(s=>s[0]),old);
@@ -1937,9 +1951,12 @@ async function renderBack(){
   $('backMenu').innerHTML=Object.keys(BK).sort((a,b)=>'4 3 2t 2b'.indexOf(a)-'4 3 2t 2b'.indexOf(b)).filter(y=>backHas(k0,y)).map(y=>`<a href="${backUrl(k0,y)}"${y===x?' aria-current="page"':''}>${backName(k0,y)}</a>`).join('');
   $('bHead').textContent=`${nm}: ${K} เลขที่โปรแกรมเลือก เทียบกับผลที่ออกจริง 300 และ 500 งวดล่าสุด`;
   $('bLead').textContent=(x==='3'?'แต่ละหวยใช้วิธีที่ตรงมากที่สุดจาก 86 วิธีที่ลอง ':'ใช้สูตร Balanced v3 ')+`แต่ละงวดเลือก ${K} เลขจาก ${all.toLocaleString('en-US')} เลข โดยดูผลก่อนหน้างวดนั้นเท่านั้น แล้วดูว่าเลขที่ออกจริงอยู่ในชุดไหม`;
-  $('bNext').innerHTML=x==='3'?pickHtml():backNext(x);drawBack();
+  $('bNext').innerHTML=x==='3'?pickHtml():backNext(x);
+  const four=x==='3';$('bNext4').hidden=!four||!backHas(k0,'4');if(!$('bNext4').hidden)$('bNext4').innerHTML=backNext('4')+`<p><a style="color:var(--gold)" href="${backUrl(k0,'4')}">ดูตารางเทียบ 4 ตัวทีละงวด</a></p>`;
+  drawBack();
   for(const k of ids){await calcBack(k,x);if(run!==backRun)return;drawBack();}
-  if(x==='3')await calcWay(ids[0]);if(run===backRun)drawWay();
+  if(four)for(const k of [k0,...ids].filter((k,i,a)=>a.indexOf(k)===i&&backHas(k,'4'))){await calcBack(k,'4');if(run!==backRun)return;drawBack();}
+  if(four)await calcWay(ids[0]);if(run===backRun)drawWay();
 }
 // วิธีที่โปรแกรมใช้เลือก 300 เลขของแต่ละหวย: ตรงมากที่สุดใน 300 งวดถึงวันที่ to จาก 86 วิธี (เลือกหลังเห็นผลแล้ว)
 // fair = ผลเมื่อเลือกวิธีจากงวดที่เก่ากว่า แล้ววัดกับ 300 งวดเดียวกัน
@@ -1965,22 +1982,27 @@ function backNext(x){
   <details><summary>ดูครบ ${a.length} เลข</summary><div class="tnums">${a.join(' ')}</div></details>`;
 }
 function drawPick(){const on=KIND==='3';$('pickBox').hidden=!on;if(on)$('mNext').innerHTML=pickHtml();}
-['bNext','mNext'].forEach(id=>$(id).addEventListener('click',async e=>{
+['bNext','bNext4','mNext'].forEach(id=>$(id).addEventListener('click',async e=>{
   if(!e.target.dataset.copy)return;
   try{await navigator.clipboard.writeText($(id).querySelector('.tnums').textContent);e.target.textContent='คัดลอกแล้ว';}
   catch{$(id).querySelector('details').open=true;e.target.textContent='คัดลอกไม่ได้ เลือกเลขด้านล่างแทน';}
 }));
-function drawBack(){
-  const x=BKIND,top=BK[x].K;
-  drawWay();
-  for(const span of BACK_SPANS)$('bSum'+span).innerHTML=Object.entries(LOTS).map(([k,l])=>{
-    const B=BACK[backKey(k)],b=B&&backStat(B,span),on=l===LOT?' on':'';
-    if(!backHas(k,x))return'';
+function sumCards(x,span){
+  return Object.entries(LOTS).map(([k,l])=>{
+    const B=BACK[backKey(k,x)],b=B&&backStat(B,span),on=l===LOT?' on':'';
+    if(!backHas(k,x))return BKIND===x?'':`<div class="box${on}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2><p>ไม่มีข้อมูล 4 ตัว</p></div>`;
     if(!b)return`<div class="box${on}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2><p>กำลังคำนวณ…</p></div>`;
     const n=b.rows.length,[lo,hi]=luckRange(n,b.exp/n);
     return`<div class="box${on}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2><div class="big">ตรง ${b.hit} งวด <small>จาก ${n} งวด (${(b.hit/n*100).toFixed(1)}%)</small></div>
     <p>ถ้าสุ่มเลือกเลขจำนวนเท่ากัน จะตรงราว ${Math.round(b.exp)} งวด (ปกติ ${lo} ถึง ${hi})</p><p><b>${x==='3'?'เลือกวิธีหลังเห็นผลแล้ว งวดหน้ายังราว 30%':b.hit>hi?'ตรงมากกว่าที่การสุ่มมักจะได้':b.hit<lo?'ตรงน้อยกว่าที่การสุ่มมักจะได้':'ยังไม่ต่างจากการสุ่ม'}</b></p></div>`;
   }).join('');
+}
+function drawBack(){
+  const x=BKIND,top=BK[x].K;
+  drawWay();
+  for(const s of BACK_SPANS)$('bSum'+s).innerHTML=sumCards(x,s);
+  $('bFour').hidden=x!=='3';document.querySelectorAll('.bk3').forEach(e=>e.hidden=x!=='3');
+  if(x==='3')for(const s of BACK_SPANS)$('bFour'+s).innerHTML=sumCards('4',s);
   const k=lotId(),B=BACK[backKey(k)],b=B&&backStat(B,backSpan);
   if(!b){$('bBox').innerHTML=`<p>กำลังคำนวณ${LOT.a}…</p>`;return;}
   const n=b.rows.length,few=b.rows.filter(x=>x.pick.length<top).length;
