@@ -1631,7 +1631,7 @@ async function syncRun(){
       if(changed){refresh();for(const k in LOTS)if(!$('dbTop-'+k).value&&!$('dbBot-'+k).value&&!$('card-'+k).contains(document.activeElement))at(k,nextDate);}
       else renderDb();
       break;
-    }catch(e){SYNC_ERR=e.message==='code'?'code':'net';break;}
+    }catch(e){SYNC_ERR=['code','busy'].includes(e.message)?e.message:'net';break;}
   }
   showSync();
 }
@@ -1640,6 +1640,7 @@ function showSync(busy){
   $('codeForm').hidden=has;
   if(busy&&has)return say('syncMsg','กำลังเชื่อมฐานข้อมูล…',true);
   if(SYNC_ERR==='code')return say('syncMsg','รหัสบันทึกไม่ถูกต้อง ลองใส่อีกครั้ง');
+  if(SYNC_ERR==='busy')return say('syncMsg','มีการใส่รหัสผิดหลายครั้ง ฐานข้อมูลหยุดรับชั่วคราว ลองใหม่ในอีก 1 ชั่วโมง ผลที่บันทึกยังเก็บอยู่ในเครื่องนี้');
   if(SYNC_ERR==='net')return say('syncMsg',`ต่อฐานข้อมูลออนไลน์ไม่ได้ ผลที่บันทึกเก็บในเครื่องนี้ก่อน${n?` (${n} งวด)`:''} แล้วจะส่งให้เองเมื่อต่อได้`);
   if(has)return say('syncMsg',n?`รอส่งเข้าฐานข้อมูล ${n} งวด`:'✓ เชื่อมฐานข้อมูลแล้ว กดบันทึกแล้วเข้าฐานข้อมูลทันที ทุกเครื่องเห็นเหมือนกัน',!n);
   say('syncMsg',`ใส่รหัสบันทึกครั้งเดียว แล้วผลที่บันทึกจะเข้าฐานข้อมูลออนไลน์${n?` (ตอนนี้มี ${n} งวดเก็บอยู่ในเครื่องนี้)`:''}`);
@@ -1651,7 +1652,7 @@ $('codeForm').addEventListener('submit',e=>{
     say('syncMsg','กำลังตรวจรหัส…',true);
     try{
       const r=await api('rpc/draw_save',{p_code:v,p_rows:[]});
-      if(!r.ok){SYNC_ERR='code';return showSync();}
+      if(!r.ok){SYNC_ERR=r.error==='busy'?'busy':'code';return showSync();}
       localStorage.setItem(CKEY,v);await SYNC;await sync();
     }catch{SYNC_ERR='net';showSync();}
   })();
