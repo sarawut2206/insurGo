@@ -72,7 +72,7 @@ body:not(.n4):not(.n6) .k4,body:not(.n6) .k6,body.n2 .k3{display:none!important}
 .cards .box{border-top:5px solid var(--lc);margin-bottom:0}
 .cards .box.on{border-color:var(--lc)}
 .cards h2{font-size:22px}
-.bsum{margin-bottom:16px}.bsum .big{font-size:34px;font-weight:800;color:var(--text);line-height:1.3}.bsum .big small{font-size:15px;font-weight:600;color:var(--text2)}
+.hs{grid-template-columns:repeat(3,1fr)}.hs b{font-family:'Kanit',sans-serif;font-size:20px}.db .hs .hit{font-weight:800}@media(max-width:760px){.hs{grid-template-columns:1fr 1fr}}.bsum{margin-bottom:16px}.bsum .big{font-size:34px;font-weight:800;color:var(--text);line-height:1.3}.bsum .big small{font-size:15px;font-weight:600;color:var(--text2)}
 #bBox td:last-child,#bBox th:last-child,#oRank td:last-child,#oRank th:last-child,#oBox td:last-child,#oBox th:last-child{text-align:left;white-space:normal}#bBox td,#oBox td,#oRank td{vertical-align:top}#bBox table,#oBox table{table-layout:fixed}#bBox th:first-child,#oBox th:first-child{width:24%}#bBox th:last-child,#oBox th:last-child{width:26%}#oDig,#oRank{margin-top:16px;margin-bottom:16px}#oRank .scr{max-height:560px;overflow:auto}#oRank thead th{position:sticky;top:0;background:var(--card)}#oRank tr.ok td:first-child::after{content:' ✓';color:#2ecc71}#oQ{width:130px;height:40px;padding:0 10px;border:1px solid var(--border2);background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:18px}#oQr{font-size:15px;color:var(--text)}
 #bDig,#bDig4,#bWay,#bNext4{margin-top:16px;margin-bottom:16px}.dg{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:6px 0 16px}.dg div{background:var(--bg);border:1px solid var(--border);text-align:center;padding:6px 0}.dg div.top{border-color:var(--gold)}.dg b{display:block;font-size:22px}.dg .top b{color:var(--gold)}.dg small{font-size:12px;color:var(--text2)}@media(max-width:760px){.dg{grid-template-columns:repeat(5,1fr)}}#bWay table{table-layout:fixed}#bWay td,#bWay th{white-space:normal;text-align:left;vertical-align:top}#bWay th:first-child{width:48%}#bWay tr.best td{background:rgba(245,197,24,.1)}#bWay summary{margin-top:0}#viewBack .bh{font-size:20px;margin:22px 0 10px}#bBox td b{font-size:22px}#bBox td b.no{color:var(--text2)}#bBox tr.ok td{background:rgba(46,204,113,.1)}#bBox summary{margin-top:0}#bBox .hit,#bBox mark{color:#2ecc71;font-weight:700;background:none}#bBox mark{outline:2px solid #2ecc71;padding:0 3px}
 .bsw{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.bsw .mini[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#000;font-weight:700}
@@ -1874,7 +1874,11 @@ function showLot(){
 // ══════════════════════════════════════════════
 //  เทียบผลย้อนหลัง: 300 เลขจากผลก่อนหน้างวดนั้น กับเลขที่ออกจริง
 // ══════════════════════════════════════════════
-const BACK_SPANS=[300,500],BACK_N=Math.max(...BACK_SPANS),BACK={};let backOnly=false,backRun=0,backSpan=BACK_SPANS[0];
+const BACK_SPANS=[300,500],BACK_N=Math.max(...BACK_SPANS),BACK={};let backOnly='',backRun=0,backSpan=BACK_N;
+// ตรง/ไม่ตรงของทุกช่วงพร้อมกัน และปุ่มกรองงวด ('' ทุกงวด, '1' ตรง, '0' ไม่ตรง)
+const hitStrip=(rows,S)=>`<div class="tkpi hs">${S.filter((s,i)=>!i||rows.length>S[i-1]).map(s=>{const r=rows.slice(0,s),m=r.length,h=r.filter(x=>x.rank).length,p=v=>(v/m*100).toFixed(1);return`<div>${m} งวดล่าสุด<b><span class="hit">✓ ตรง ${h}</span></b><small>${p(h)}%</small><b>✗ ไม่ตรง ${m-h}</b><small>${p(m-h)}%</small></div>`;}).join('')}</div>`;
+const onlyBtns=(n,h)=>`<div class="bsw">${[['','ทุกงวด',n],['1','เฉพาะงวดที่ตรง',h],['0','เฉพาะงวดที่ไม่ตรง',n-h]].map(([v,t,c])=>`<button class="mini" type="button" data-only="${v}" aria-pressed="${v===backOnly}">${t} (${c})</button>`).join('')}</div>`;
+const offRow=x=>backOnly&&!!x.rank!==(backOnly==='1');
 // ชุดที่เทียบ: ที่อยู่ต่อท้ายหน้า back, จำนวนเลขที่เลือก, จำนวนเลขทั้งหมด (2 ตัวเลือก 30 จาก 100 = สัดส่วนเดียวกับ 300 จาก 1,000)
 const BK={6:{h:'-6',K:300,all:1e6},4:{h:'-4',K:300,all:10000},3:{h:'',K:300,all:1000},'2t':{h:'-2',K:30,all:100},'2b':{h:'-2b',K:30,all:100}};
 let BKIND='3';
@@ -2009,7 +2013,7 @@ async function renderBack(){
 }
 // วิธีที่โปรแกรมใช้เลือก 300 เลขของแต่ละหวย: ตรงมากที่สุดใน 300 งวดถึงวันที่ to จาก 86 วิธี (เลือกหลังเห็นผลแล้ว)
 // fair = ผลเมื่อเลือกวิธีจากงวดที่เก่ากว่า แล้ววัดกับ 300 งวดเดียวกัน
-const BEST={hanoi:{w:6,hit:37.0,fair:29.7,to:'2026-12-29'},lao:{w:4,hit:37.7,fair:33.3,to:'2026-12-30'},thai:{w:7,hit:35.7,fair:29.3,to:'2026-12-17'}};
+const BEST={hanoi:{w:6,hit:37.0,h5:35.0,fair:29.7,to:'2026-12-29'},lao:{w:4,hit:37.7,h5:35.2,fair:33.3,to:'2026-12-30'},thai:{w:7,hit:35.7,h5:35.0,fair:29.3,to:'2026-12-17'}};
 // H = ผลก่อนหน้า ล่าสุดอยู่หน้า
 function bestPick(k,H,c){
   if(!c){c=Array(1000).fill(0);H.forEach(x=>c[x]++);}
@@ -2020,7 +2024,7 @@ const nowPick=()=>bestPick(lotId(),allDraws().map(x=>+x[1]));
 function pickHtml(){
   const b=BEST[lotId()],a=nowPick();
   return`<h2>${LOT.a} 300 เลขที่โปรแกรมเลือกสำหรับงวดหน้า</h2><p>วิธี: ${WAYS[b.w][0]} · ปรับใหม่เองเมื่อบันทึกผลงวด</p>
-  <p>วิธีนี้ตรงมากที่สุดในย้อนหลัง 300 งวด (ถึง ${thDate(b.to)}) คือ <b>${b.hit.toFixed(1)}%</b> แต่เป็นวิธีที่เลือกหลังเห็นผลแล้ว <b>โอกาสถูกงวดหน้ายังราว 30%</b> เมื่อเลือกวิธีจากงวดเก่าก่อนแล้ววัดกับ 300 งวดเดียวกันได้ ${b.fair.toFixed(1)}%</p>
+  <p>วิธีนี้ตรงมากที่สุดในย้อนหลัง 300 งวด (ถึง ${thDate(b.to)}) คือ <b>${b.hit.toFixed(1)}%</b> และย้อนหลัง 500 งวดตรง <b>${b.h5.toFixed(1)}%</b> แต่เป็นวิธีที่เลือกหลังเห็นผลแล้ว <b>โอกาสถูกงวดหน้ายังราว 30%</b> เมื่อเลือกวิธีจากงวดเก่าก่อนแล้ววัดกับ 300 งวดเดียวกันได้ ${b.fair.toFixed(1)}%</p>
   <div class="bsw"><button class="mini" type="button" data-copy="1">คัดลอก ${a.length} เลข</button></div>
   <details><summary>ดูครบ ${a.length} เลข</summary><div class="tnums">${a.join(' ')}</div></details>`;
 }
@@ -2056,12 +2060,13 @@ function drawBack(){
   if(!b){$('bBox').innerHTML=`<p>กำลังคำนวณ${LOT.a}…</p>`;return;}
   const n=b.rows.length,few=b.rows.filter(x=>x.pick.length<top).length;
   $('bBox').innerHTML=`<h2>${LOT.a} ${backName(k,x)} ทีละงวด</h2><p>งวดล่าสุดอยู่บนสุด แถวสีเขียวคืองวดที่ตรงกัน กดดูเลขทั้งหมดของแต่ละงวดได้${few?` · ${few} งวดแรก ๆ มีผลก่อนหน้าน้อย โปรแกรมจึงเลือกได้ไม่ถึง ${top} เลข (น้อยสุด ${Math.min(...b.rows.map(x=>x.pick.length))} เลข)`:''}</p>
+  ${hitStrip(B.rows,BACK_SPANS)}
   <div class="bsw">${BACK_SPANS.map(s=>`<button class="mini" type="button" data-span="${s}" aria-pressed="${s===backSpan}">${s} งวดล่าสุด</button>`).join('')}</div>
-  <div class="bsw"><button class="mini" type="button" data-only="" aria-pressed="${!backOnly}">ทุกงวด (${n})</button><button class="mini" type="button" data-only="1" aria-pressed="${backOnly}">เฉพาะงวดที่ตรง (${b.hit})</button></div>
-  <table><thead><tr><th>งวดวันที่</th><th>เลขที่โปรแกรมเลือก</th><th>ผลที่ออกจริง</th></tr></thead><tbody>${b.rows.map((x,i)=>backOnly&&!x.rank?'':`<tr class="${x.rank?'ok':''}"><td>${shortDate(x.d)}</td><td><details data-i="${i}"><summary>${x.pick.slice(0,3).join(' ')} … ดู ${x.pick.length} เลข</summary><div class="tnums"></div></details></td><td><b class="${x.rank?'':'no'}">${x.w}</b> ${x.rank?`<span class="hit">✓ ตรง อันดับ ${x.rank}</span>`:'<span style="white-space:nowrap">ไม่ตรง</span>'}</td></tr>`).join('')}</tbody></table>
+  ${onlyBtns(n,b.hit)}
+  <table><thead><tr><th>งวดวันที่</th><th>เลขที่โปรแกรมเลือก</th><th>ผลที่ออกจริง</th></tr></thead><tbody>${b.rows.map((x,i)=>offRow(x)?'':`<tr class="${x.rank?'ok':''}"><td>${shortDate(x.d)}</td><td><details data-i="${i}"><summary>${x.pick.slice(0,3).join(' ')} … ดู ${x.pick.length} เลข</summary><div class="tnums"></div></details></td><td><b class="${x.rank?'':'no'}">${x.w}</b> ${x.rank?`<span class="hit">✓ ตรง อันดับ ${x.rank}</span>`:'<span style="white-space:nowrap">ไม่ตรง</span>'}</td></tr>`).join('')}</tbody></table>
   <p style="margin-top:14px">ถ้าเอา ${top} อันดับแรกของวันนี้ไปเทียบกับ ${n} งวดเดิม จะตรงถึง ${b.peek} งวด แต่ตัวเลขนี้สูงเกินจริง เพราะอันดับวันนี้รวมผลของงวดเหล่านั้นไว้แล้ว เหมือนเห็นคำตอบก่อนเลือก${LOT.approx?' · '+LOT.note:''}</p>`;
 }
-$('viewBack').addEventListener('click',e=>{const{only:o,span:s}=e.target.dataset;if(o!==undefined)backOnly=!!o;else if(s)backSpan=+s;else return;drawBack();});
+$('viewBack').addEventListener('click',e=>{const{only:o,span:s}=e.target.dataset;if(o!==undefined)backOnly=o;else if(s)backSpan=+s;else return;drawBack();});
 $('bBox').addEventListener('toggle',e=>{
   const i=e.target.dataset?.i,el=e.target.querySelector?.('.tnums');
   if(i===undefined||!e.target.open||el.innerHTML)return;
@@ -2075,7 +2080,7 @@ $('bBox').addEventListener('toggle',e=>{
 const TOD={'-4':{k:'4',K:20,t:'4 ตัวโต๊ด',win:20,pay:25,spans:[20,300,500]},'-3':{k:'3',K:50,t:'3 ตัวโต๊ด'},'-2':{k:'2t',K:15,t:'2 ตัวโต๊ด (บน)'},'-2b':{k:'2b',K:15,t:'2 ตัวโต๊ด (ล่าง)'}};
 const todOn=()=>LOT.tod?location.hash===LOT.tod?'-4':Object.keys(TOD).find(x=>location.hash===LOT.tod+x):undefined;
 const todKey=s=>[...s].sort().join(''),TSETS={},TODR={};let todRun=0,todSort=false,TSPAN={};
-const todSpans=x=>TOD[x].spans||BACK_SPANS,todSp=x=>TSPAN[x]||todSpans(x)[0];
+const todSpans=x=>TOD[x].spans||BACK_SPANS,todSp=x=>TSPAN[x]||(TOD[x].spans?TOD[x].spans[0]:BACK_N);
 const todPay=x=>{try{return Math.max(0,+localStorage.getItem('tod-pay'+x))||TOD[x].pay;}catch{return TOD[x].pay;}};
 const baht=v=>v.toLocaleString('en-US',{maximumFractionDigits:2});
 // ทุกชุดของ n ตัว พร้อมเลขตรงที่ชุดนั้นครอบคลุม
@@ -2147,11 +2152,11 @@ function drawTod(){
     const r=b.rows.slice(0,s),m=r.length,hit=r.filter(y=>y.rank).length,ex=r.reduce((v,y)=>v+y.p,0),[lo,hi]=luckRange(m,ex/m);
     return`<div class="box on" style="--lc:${LC[lotId()]}"><h2>${m} งวดล่าสุด</h2><div class="big">ตรง ${hit} งวด <small>(${(hit/m*100).toFixed(1)}%)</small></div><p>ถ้าสุ่มเลือกชุดที่สลับได้เท่ากัน จะตรงราว ${ex<10?ex.toFixed(1):Math.round(ex)} งวด (ปกติ ${lo} ถึง ${hi})</p>${pay?`<p>ซื้อชุดละบาท จ่าย ${baht(K*m)} ได้คืน ${baht(hit*pay)} บาท ${hit*pay<K*m?'ขาดทุน':'กำไร'} <b>${baht(Math.abs(K*m-hit*pay))} บาท</b></p>`:''}<p><b>${hit>hi?'ตรงมากกว่าที่การสุ่มมักจะได้ แต่เมื่อดูหลายชุดย่อมมีบางชุดเกินบ้าง งวดหน้ายังเท่าการสุ่ม':hit<lo?'ตรงน้อยกว่าที่การสุ่มมักจะได้':'ยังไม่ต่างจากการสุ่ม'}</b></p></div>`;}).join('');
   const r=b.rows.slice(0,sp),hit=r.filter(y=>y.rank).length;
-  $('oBox').innerHTML=`<h2>${t} ทีละงวด</h2><p>แต่ละงวดเลือก ${K} ชุดจากผล${win?` ${win} งวด`:''}ก่อนหน้างวดนั้นเท่านั้น แถวสีเขียวคืองวดที่ตรงกัน</p>${todSpan(x)}
-  <div class="bsw"><button class="mini" type="button" data-only="" aria-pressed="${!backOnly}">ทุกงวด (${r.length})</button><button class="mini" type="button" data-only="1" aria-pressed="${backOnly}">เฉพาะงวดที่ตรง (${hit})</button></div>
-  <table><thead><tr><th>งวดวันที่</th><th>ชุดที่โปรแกรมเลือก</th><th>ผลที่ออกจริง</th></tr></thead><tbody>${r.map((y,i)=>backOnly&&!y.rank?'':`<tr class="${y.rank?'ok':''}"><td>${shortDate(y.d)}</td><td><details data-i="${i}"><summary>${y.pick.slice(0,3).join(' ')} … ดู ${y.pick.length} ชุด</summary><div class="tnums"></div></details></td><td><b class="${y.rank?'':'no'}">${y.w}</b> ${y.rank?`<span class="hit">✓ ตรงชุด ${y.q}</span>`:'<span style="white-space:nowrap">ไม่ตรง</span>'}</td></tr>`).join('')}</tbody></table>`;
+  $('oBox').innerHTML=`<h2>${t} ทีละงวด</h2><p>แต่ละงวดเลือก ${K} ชุดจากผล${win?` ${win} งวด`:''}ก่อนหน้างวดนั้นเท่านั้น แถวสีเขียวคืองวดที่ตรงกัน</p>${hitStrip(b.rows,SP)}${todSpan(x)}
+  ${onlyBtns(r.length,hit)}
+  <table><thead><tr><th>งวดวันที่</th><th>ชุดที่โปรแกรมเลือก</th><th>ผลที่ออกจริง</th></tr></thead><tbody>${r.map((y,i)=>offRow(y)?'':`<tr class="${y.rank?'ok':''}"><td>${shortDate(y.d)}</td><td><details data-i="${i}"><summary>${y.pick.slice(0,3).join(' ')} … ดู ${y.pick.length} ชุด</summary><div class="tnums"></div></details></td><td><b class="${y.rank?'':'no'}">${y.w}</b> ${y.rank?`<span class="hit">✓ ตรงชุด ${y.q}</span>`:'<span style="white-space:nowrap">ไม่ตรง</span>'}</td></tr>`).join('')}</tbody></table>`;
 }
-$('viewTod').addEventListener('click',e=>{const{only:o,span:s,sort:q}=e.target.dataset;if(q!==undefined){todSort=!!q;return drawTodTab();}if(o!==undefined)backOnly=!!o;else if(s)TSPAN[TNOW.x]=+s;else return;drawTod();});
+$('viewTod').addEventListener('click',e=>{const{only:o,span:s,sort:q}=e.target.dataset;if(q!==undefined){todSort=!!q;return drawTodTab();}if(o!==undefined)backOnly=o;else if(s)TSPAN[TNOW.x]=+s;else return;drawTod();});
 $('oPay').addEventListener('input',e=>{if(e.target.id!=='oRate')return;try{localStorage.setItem('tod-pay'+TNOW.x,e.target.value);}catch{}drawTod();});
 $('oQ').addEventListener('input',todFind);
 $('oBox').addEventListener('toggle',e=>{
