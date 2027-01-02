@@ -73,7 +73,7 @@ body:not(.n4):not(.n6) .k4,body:not(.n6) .k6,body.n2 .k3{display:none!important}
 .cards .box.on{border-color:var(--lc)}
 .cards h2{font-size:22px}
 .bsum{margin-bottom:16px}.bsum .big{font-size:34px;font-weight:800;color:var(--text);line-height:1.3}.bsum .big small{font-size:15px;font-weight:600;color:var(--text2)}
-#bBox td:last-child,#bBox th:last-child{text-align:left;white-space:normal}#bBox td{vertical-align:top}#bBox table{table-layout:fixed}#bBox th:first-child{width:24%}#bBox th:last-child{width:26%}
+#bBox td:last-child,#bBox th:last-child,#oRank td:last-child,#oRank th:last-child,#oBox td:last-child,#oBox th:last-child{text-align:left;white-space:normal}#bBox td,#oBox td,#oRank td{vertical-align:top}#bBox table,#oBox table{table-layout:fixed}#bBox th:first-child,#oBox th:first-child{width:24%}#bBox th:last-child,#oBox th:last-child{width:26%}#oDig,#oRank{margin-top:16px;margin-bottom:16px}#oRank .scr{max-height:560px;overflow:auto}#oRank thead th{position:sticky;top:0;background:var(--card)}#oRank tr.ok td:first-child::after{content:' ✓';color:#2ecc71}#oQ{width:130px;height:40px;padding:0 10px;border:1px solid var(--border2);background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:18px}#oQr{font-size:15px;color:var(--text)}
 #bDig,#bDig4,#bWay,#bNext4{margin-top:16px;margin-bottom:16px}.dg{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:6px 0 16px}.dg div{background:var(--bg);border:1px solid var(--border);text-align:center;padding:6px 0}.dg div.top{border-color:var(--gold)}.dg b{display:block;font-size:22px}.dg .top b{color:var(--gold)}.dg small{font-size:12px;color:var(--text2)}@media(max-width:760px){.dg{grid-template-columns:repeat(5,1fr)}}#bWay table{table-layout:fixed}#bWay td,#bWay th{white-space:normal;text-align:left;vertical-align:top}#bWay th:first-child{width:48%}#bWay tr.best td{background:rgba(245,197,24,.1)}#bWay summary{margin-top:0}#viewBack .bh{font-size:20px;margin:22px 0 10px}#bBox td b{font-size:22px}#bBox td b.no{color:var(--text2)}#bBox tr.ok td{background:rgba(46,204,113,.1)}#bBox summary{margin-top:0}#bBox .hit,#bBox mark{color:#2ecc71;font-weight:700;background:none}#bBox mark{outline:2px solid #2ecc71;padding:0 3px}
 .bsw{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.bsw .mini[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#000;font-weight:700}
 .cards .db-form{grid-template-columns:1fr 1fr}.cards .db-form .d,.cards .db-form .btn{grid-column:1/-1}
@@ -86,6 +86,7 @@ body:not(.n4):not(.n6) .k4,body:not(.n6) .k6,body.n2 .k3{display:none!important}
 .db .mini{padding:8px 12px;font-family:'Kanit',sans-serif;font-size:13px;border:1px solid var(--border2);background:var(--bg);color:var(--text);cursor:pointer}
 .db .mini:hover{border-color:var(--text2)}
 @media(max-width:760px){.menu a{flex:1;padding:12px 6px}.lots a,#pageMenu a{font-size:13px;padding:12px 2px}#pageMenu.four{flex-wrap:wrap}#pageMenu.four a{flex:1 0 40%}.tkpi{grid-template-columns:1fr 1fr}.db-form{grid-template-columns:1fr 1fr}.db-form .d,.db-form .btn{grid-column:1/-1}.db-form .btn{margin-top:0}.cards{grid-template-columns:1fr}.db .box{padding:14px}.db tbody td,.db thead th{padding-left:4px;padding-right:4px}}
+@media(min-width:761px){#pageMenu:not(:has([href*=tod][hidden])) a{font-size:14px;padding-left:2px;padding-right:2px}}
 
 /* ทดสอบล่วงหน้า */
 .tkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
@@ -296,6 +297,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   <a href="#lao4" hidden>📊 วิเคราะห์ 4 ตัว</a>
   <a href="#thai6" hidden>🏆 รางวัลที่ 1 (6 ตัว)</a>
   <a href="#two">📊 วิเคราะห์ 2 ตัว</a>
+  <a href="#thai-tod" hidden>🔀 เลขโต๊ด</a>
   <a href="#add">➕ บันทึกผลงวด</a>
   <a href="#test">🔒 ทดสอบล่วงหน้า</a>
   <a href="#back">🆚 เทียบผลย้อนหลัง</a>
@@ -338,6 +340,20 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   <div class="box" id="bDig4"></div>
   <div class="box" id="bWay"></div>
   <div class="box" id="bBox"></div>
+</section>
+
+<!-- เลขโต๊ด -->
+<section class="db" id="viewTod" hidden>
+  <nav class="menu" id="oMenu" aria-label="ชนิดเลขโต๊ด"></nav>
+  <div class="box"><h2 id="oHead"></h2><p id="oLead"></p><div class="tkpi" id="oKpi"></div><p id="oPay"></p></div>
+  <div class="box" id="oNext"></div>
+  <h2 class="bh">300 และ 500 งวดล่าสุด</h2>
+  <div class="cards bsum" id="oSum"></div>
+  <div class="box" id="oDig"></div>
+  <div class="box" id="oRank"><h2 id="oRh"></h2><p id="oRp"></p>
+    <div class="bsw"><input id="oQ" inputmode="numeric" aria-label="ค้นหาเลขโต๊ด"/><button class="mini" type="button" data-sort="">เรียงตามโปรแกรม</button><button class="mini" type="button" data-sort="1">เรียงตามจำนวนครั้งที่ออก</button></div>
+    <p id="oQr" role="status"></p><div class="scr" id="oTab"></div></div>
+  <div class="box" id="oBox"></div>
 </section>
 
 <!-- ทดสอบล่วงหน้า -->
@@ -928,7 +944,7 @@ const LOTS={
   lao:{a:'หวยลาว',b:'พัฒนา',flag:'🇱🇦',file:'lao',key:'lao-draws',main:'#lao',add:'#lao-add',two:'#lao2',test:'#lao-test',back:'#lao-back',close:20,main4:'#lao4',
     due:d=>![0,6].includes(new Date(d).getUTCDay()),skip:'วันที่งดออกผลข้ามได้', // ออกจันทร์ถึงศุกร์
     base:LAO},
-  thai:{a:'หวยไทย',b:'รัฐบาล',flag:'🇹🇭',file:'thai',key:'thai-draws',main:'#thai',add:'#thai-add',two:'#thai2',test:'#thai-test',back:'#thai-back',close:14,main4:'#thai4',main6:'#thai6',top4:true,note:'ข้อมูลครบทุกงวดตั้งแต่ 16 ม.ค. 2533 ก่อนปี 2538 รางวัลที่ 1 มี 7 หลัก 3 ตัวบนและ 4 ตัวบนนับจากหลักท้าย',
+  thai:{a:'หวยไทย',b:'รัฐบาล',flag:'🇹🇭',file:'thai',key:'thai-draws',main:'#thai',add:'#thai-add',two:'#thai2',test:'#thai-test',back:'#thai-back',close:14,main4:'#thai4',main6:'#thai6',tod:'#thai-tod',top4:true,note:'ข้อมูลครบทุกงวดตั้งแต่ 16 ม.ค. 2533 ก่อนปี 2538 รางวัลที่ 1 มี 7 หลัก 3 ตัวบนและ 4 ตัวบนนับจากหลักท้าย',
     // ออกวันที่ 1 และ 16 ยกเว้น 2 ม.ค. 17 ม.ค. และ 2 พ.ค.
     due:d=>{const m=d.slice(5);return['01-02','01-17','05-02'].includes(m)||(/-(01|16)$/.test(m)&&!['01-01','01-16','05-01'].includes(m));},skip:'ถ้าเลื่อนวันออก ให้เลือกวันที่ออกจริง',
     base:THAI},
@@ -1513,7 +1529,7 @@ document.getElementById('formula').addEventListener('change',applyFormulaSelect)
 // ══════════════════════════════════════════════
 const $=id=>document.getElementById(id);
 function say(id,text,ok){$(id).textContent=text;$(id).className='db-msg '+(ok?'ok':'err');}
-function refresh(){if(!hasKind(KIND))return route(true);loadData();run();renderDb();renderTest();if(backOn())renderBack();}
+function refresh(){if(!hasKind(KIND))return route(true);loadData();run();renderDb();renderTest();if(backOn())renderBack();if(todOn())renderTod();}
 // ทำงานกับหวยอีกตัวชั่วคราว โดยไม่เปลี่ยนหวยที่เปิดดูอยู่
 function at(id,fn){const o=lotId();setLot(id);try{return fn();}finally{setLot(o);}}
 const lotId=()=>Object.keys(LOTS).find(k=>LOTS[k]===LOT);
@@ -1851,7 +1867,7 @@ function showLot(){
   [0,1].forEach(i=>$('kL'+i).textContent='เด่น '+SLOTS[N][i][1]);
   $('lotA').textContent=LOT.a;$('lotB').textContent=LOT.b;
   $('lotTag').textContent=`${LOT.a} ${LOT.b}`;$('lotFoot').textContent=`${LOT.flag} ${LOT.a} ${LOT.b}`;
-  const[m,m4,m6,m2,a,ts,bk]=$('pageMenu').children;bk.hash=LOT.back;m2.hash=LOT.two;const[u,l]=$('subMenu').children;u.hash=LOT.two;l.hash=LOT.two+'-b';m.hash=LOT.main;a.hash=LOT.add;ts.hash=LOT.test;
+  const[m,m4,m6,m2,td,a,ts,bk]=$('pageMenu').children;td.hidden=!LOT.tod;if(LOT.tod)td.hash=LOT.tod;bk.hash=LOT.back;m2.hash=LOT.two;const[u,l]=$('subMenu').children;u.hash=LOT.two;l.hash=LOT.two+'-b';m.hash=LOT.main;a.hash=LOT.add;ts.hash=LOT.test;
   m.textContent='📊 วิเคราะห์ 3 ตัว';m6.hidden=!LOT.main6;m4.hidden=!LOT.main4;if(LOT.main4){m4.hash=LOT.main4;m4.textContent=LOT.top4?'📊 วิเคราะห์ 4 ตัวบน':'📊 วิเคราะห์ 4 ตัว';}
   document.querySelectorAll('.lots a').forEach(x=>LOTS[x.dataset.lot]===LOT?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));
 }
@@ -2015,7 +2031,7 @@ function backNext(x){
   <details><summary>ดูครบ ${a.length} เลข</summary><div class="tnums">${a.join(' ')}</div></details>`;
 }
 function drawPick(){const on=KIND==='3'||KIND==='6';$('pickBox').hidden=!on;if(on)$('mNext').innerHTML=KIND==='3'?pickHtml():backNext('6');}
-['bNext','bNext4','mNext'].forEach(id=>$(id).addEventListener('click',async e=>{
+['bNext','bNext4','mNext','oNext'].forEach(id=>$(id).addEventListener('click',async e=>{
   if(!e.target.dataset.copy)return;
   try{await navigator.clipboard.writeText($(id).querySelector('.tnums').textContent);e.target.textContent='คัดลอกแล้ว';}
   catch{$(id).querySelector('details').open=true;e.target.textContent='คัดลอกไม่ได้ เลือกเลขด้านล่างแทน';}
@@ -2051,6 +2067,89 @@ $('bBox').addEventListener('toggle',e=>{
   if(i===undefined||!e.target.open||el.innerHTML)return;
   const x=BACK[backKey(lotId())].rows[i];el.innerHTML=x.pick.map(n=>n===x.w?`<mark>${n}</mark>`:n).join(' ');
 },true);
+// ══════════════════════════════════════════════
+//  เลขโต๊ด: ไม่สนลำดับ 1 ชุด = เลขเดียวกันทุกการสลับ
+// ══════════════════════════════════════════════
+// k = ชุดข้อมูลตัวตรงที่ใช้, K = จำนวนชุดที่เลือก (3 และ 2 ตัวเลือกให้โอกาสถูกเป็น 30% เท่าหน้าตัวตรง)
+const TOD={'-4':{k:'4',K:300,t:'4 ตัวโต๊ด'},'-3':{k:'3',K:50,t:'3 ตัวโต๊ด'},'-2':{k:'2t',K:15,t:'2 ตัวโต๊ด (บน)'},'-2b':{k:'2b',K:15,t:'2 ตัวโต๊ด (ล่าง)'}};
+const todOn=()=>LOT.tod?location.hash===LOT.tod?'-4':Object.keys(TOD).find(x=>location.hash===LOT.tod+x):undefined;
+const todKey=s=>[...s].sort().join(''),TSETS={},TODR={};let todRun=0,todSort=false;
+// ทุกชุดของ n ตัว พร้อมเลขตรงที่ชุดนั้นครอบคลุม
+function todSets(n){
+  if(!TSETS[n]){const m=new Map();for(let i=0;i<10**n;i++){const s=String(i).padStart(n,'0'),q=todKey(s);m.has(q)?m.get(q).push([...s].map(Number)):m.set(q,[[...s].map(Number)]);}TSETS[n]=[...m].map(([s,p])=>({s,p}));}
+  return TSETS[n];
+}
+const todWays=s=>todSets(s.length).find(x=>x.s===s).p.length;
+// คะแนนชุด = ผลรวมของทุกการสลับ คูณจำนวนครั้ง (+1) ที่เลขนั้นออกในแต่ละหลัก เป็นจำนวนเต็มจึงไม่มีเรื่องปัดเศษ
+function todRank(C,n){
+  return todSets(n).map(x=>[x,x.p.reduce((a,d)=>a+d.reduce((v,k,p)=>v*C[p][k],1),0)]).sort((a,b)=>b[1]-a[1]||(a[0].s<b[0].s?-1:1)).map(x=>x[0]);
+}
+function todCount(D,n){const C=Array.from({length:n},()=>Array(10).fill(1));D.forEach(w=>[...w].forEach((d,p)=>C[p][d]++));return C;}
+async function calcTod(x,run){
+  const{k,K}=TOD[x],n=+k[0],A=backRows(lotId(),k),sig=lotId()+JSON.stringify(A)+A.length;
+  if(TODR[x]?.sig===sig)return;
+  const C=todCount(A.map(r=>r[1]),n),rows=[];
+  for(let i=0;i<Math.min(BACK_N,A.length-1);i++){
+    [...A[i][1]].forEach((d,p)=>C[p][d]--);
+    const a=todRank(C,n).slice(0,K),q=todKey(A[i][1]);
+    rows.push({d:A[i][0],w:A[i][1],q,pick:a.map(y=>y.s),p:a.reduce((v,y)=>v+y.p.length,0)/10**n,rank:a.findIndex(y=>y.s===q)+1});
+    if(i%20===19){await new Promise(r=>setTimeout(r));if(run!==todRun)return;}
+  }
+  TODR[x]={sig,rows};
+}
+const todSpan=()=>`<div class="bsw">${BACK_SPANS.map(s=>`<button class="mini" type="button" data-span="${s}" aria-pressed="${s===backSpan}">${s} งวดล่าสุด</button>`).join('')}</div>`;
+let TNOW=null;
+async function renderTod(){
+  const run=++todRun,x=todOn(),{k,K,t}=TOD[x],n=+k[0],A=backRows(lotId(),k),all=todSets(n),R=todRank(todCount(A.map(r=>r[1]),n),n),a=R.slice(0,K),cov=a.reduce((v,y)=>v+y.p.length,0),by={};
+  A.forEach(r=>(by[todKey(r[1])]??=[]).push(r));TNOW={x,n,A,R,K,by};
+  $('oMenu').innerHTML=Object.entries(TOD).map(([y,o])=>`<a href="${LOT.tod+y}"${y===x?' aria-current="page"':''}>${o.t}</a>`).join('');
+  $('oHead').textContent=`${LOT.a} ${t}`;
+  $('oLead').textContent=`เลขโต๊ดไม่สนลำดับ เช่น ${['','','57 กับ 75','177, 717 และ 771','1480, 4081 และ 8014'][n]} นับเป็นชุดเดียวกัน · ใช้ ${A.length} งวด ${shortDate(A[A.length-1][0])} ถึง ${shortDate(A[0][0])}`;
+  const pc=+(cov/10**n*100).toFixed(1);
+  $('oKpi').innerHTML=`<div>ชุดทั้งหมด<b>${all.length}</b><small>ชุด</small></div><div>โปรแกรมเลือก<b>${K}</b><small>ชุดต่องวด</small></div><div>ครอบคลุมเลขตรง<b>${cov.toLocaleString('en-US')}</b><small>จาก ${(10**n).toLocaleString('en-US')} เลข</small></div><div>โอกาสถูกงวดหน้า<b>${pc}%</b><small>เท่ากับการสุ่ม</small></div>`;
+  const W=[...new Set(all.map(y=>y.p.length))].sort((p,q)=>q-p);
+  $('oPay').innerHTML=`โอกาสถูกมาจากจำนวนชุดที่ซื้อและจำนวนเลขที่แต่ละชุดสลับได้ ไม่ได้มาจากสูตร ถ้าซื้อครบ ${K} ชุด ชุดละเท่ากัน ต้องได้จ่ายเฉลี่ยบาทละ <b>${Math.ceil(K*10**n/cov)}</b> ขึ้นไปจึงจะไม่ขาดทุนในระยะยาว<details><summary>ชุดแต่ละแบบสลับได้กี่เลข</summary><table><thead><tr><th>สลับได้</th><th>ตัวอย่าง</th><th>มีกี่ชุด</th><th>โอกาสถูกต่อชุด</th><th>จ่ายคุ้มทุนต่อบาท</th></tr></thead><tbody>${W.map(w=>{const g=all.filter(y=>y.p.length===w);return`<tr><td>${w} เลข</td><td><b>${g[0].s}</b></td><td>${g.length}</td><td>${+(w/10**n*100).toFixed(2)}%</td><td>${Math.round(10**n/w).toLocaleString('en-US')}</td></tr>`;}).join('')}</tbody></table></details>`;
+  $('oNext').innerHTML=`<h2>${K} ชุดที่โปรแกรมเลือกสำหรับงวดหน้า</h2><p>วิธี: เลขเด่นประจำหลักจากทุกงวดก่อนหน้า รวมคะแนนทุกแบบที่สลับได้ · ปรับใหม่เองเมื่อบันทึกผลงวด</p>
+  <div class="bsw"><button class="mini" type="button" data-copy="1">คัดลอก ${K} ชุด</button></div><details><summary>ดูครบ ${K} ชุด</summary><div class="tnums">${a.map(y=>y.s).join(' ')}</div></details>`;
+  $('oQ').maxLength=n;$('oQ').placeholder=['','','เช่น 75','เช่น 771','เช่น 8014'][n];$('oQ').value='';
+  drawTodTab();drawTod();
+  await calcTod(x,run);if(run===todRun)drawTod();
+}
+function drawTodTab(){
+  const{n,A,R,K,by}=TNOW,o=new Map(R.map((y,i)=>[y.s,i+1])),f=y=>by[y.s]?.length||0,L=todSort?[...R].sort((p,q)=>f(q)-f(p)||o.get(p.s)-o.get(q.s)):R;
+  const dt=r=>`${shortDate(r[0])} <small>(${r[1]})</small>`;
+  $('oRh').textContent=`จัดอันดับครบ ${R.length} ชุด`;
+  $('oRp').textContent=`✓ คือชุดที่โปรแกรมเลือก ในวงเล็บคือเลขที่ออกจริง "ควรออก" คือจำนวนครั้งที่คาดจากการสุ่มใน ${A.length} งวด`;
+  document.querySelectorAll('#oRank [data-sort]').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.sort===todSort));
+  $('oTab').innerHTML=`<table><thead><tr><th>#</th><th>ชุด</th><th>ออก</th><th>ควรออก</th><th>วันที่ออก</th></tr></thead><tbody>${L.map(y=>{const d=by[y.s]||[];return`<tr class="${o.get(y.s)<=K?'ok':''}"><td>${o.get(y.s)}</td><td><b>${y.s}</b></td><td>${d.length}</td><td>${(A.length*y.p.length/10**n).toFixed(1)}</td><td>${d.length?d.slice(0,2).map(dt).join(', '):'ยังไม่เคยออก'}${d.length>2?`<details><summary>อีก ${d.length-2} ครั้ง</summary>${d.slice(2).map(dt).join(', ')}</details>`:''}</td></tr>`;}).join('')}</tbody></table>`;
+  todFind();
+}
+function todFind(){
+  const{n,R,K,by}=TNOW,v=$('oQ').value.replace(/\D/g,'');
+  if(v.length!==n){$('oQr').textContent='';return;}
+  const q=todKey(v),i=R.findIndex(y=>y.s===q)+1,d=by[q]||[];
+  $('oQr').innerHTML=`ชุด <b>${q}</b> อันดับ ${i} ${i<=K?'อยู่ในชุดที่เลือก':'ไม่อยู่ในชุดที่เลือก'} · สลับได้ ${todWays(q)} เลข · ${d.length?`ออก ${d.length} ครั้ง: ${d.map(r=>`${shortDate(r[0])} (${r[1]})`).join(', ')}`:'ยังไม่เคยออก'}`;
+}
+function drawTod(){
+  const{x,n,A,K}=TNOW,{t}=TOD[x],b=TODR[x];
+  const S=A.slice(0,backSpan),c=Array(10).fill(0);S.forEach(r=>new Set(r[1]).forEach(d=>c[d]++));
+  const e=S.length*(1-.9**n);
+  $('oDig').innerHTML=`<h2>เลขเด่นไม่แยกหลัก</h2><p>จำนวนงวดที่มีเลขนั้นอยู่ใน ${n} ตัว ไม่ว่าอยู่หลักไหน ถ้าออกเท่ากันหมดจะได้ราวเลขละ ${Math.round(e)} งวด</p>${todSpan()}<div class="dg">${c.map((v,d)=>[d,v]).sort((p,q)=>q[1]-p[1]||p[0]-q[0]).map(([d,v],i)=>`<div class="${i<3?'top':''}"><b>${d}</b><small>${v} งวด</small></div>`).join('')}</div>`;
+  if(!b||b.sig!==lotId()+JSON.stringify(A)+A.length){$('oSum').innerHTML=BACK_SPANS.map(s=>`<div class="box on" style="--lc:${LC[lotId()]}"><h2>${s} งวดล่าสุด</h2><p>กำลังคำนวณ…</p></div>`).join('');$('oBox').innerHTML='<p>กำลังคำนวณ…</p>';return;}
+  $('oSum').innerHTML=BACK_SPANS.map(s=>{
+    const r=b.rows.slice(0,s),m=r.length,hit=r.filter(y=>y.rank).length,ex=r.reduce((v,y)=>v+y.p,0),[lo,hi]=luckRange(m,ex/m);
+    return`<div class="box on" style="--lc:${LC[lotId()]}"><h2>${m} งวดล่าสุด</h2><div class="big">ตรง ${hit} งวด <small>(${(hit/m*100).toFixed(1)}%)</small></div><p>ถ้าสุ่มเลือกชุดที่สลับได้เท่ากัน จะตรงราว ${Math.round(ex)} งวด (ปกติ ${lo} ถึง ${hi})</p><p><b>${hit>hi?'ตรงมากกว่าที่การสุ่มมักจะได้ แต่เมื่อดูหลายชุดย่อมมีบางชุดเกินบ้าง งวดหน้ายังเท่าการสุ่ม':hit<lo?'ตรงน้อยกว่าที่การสุ่มมักจะได้':'ยังไม่ต่างจากการสุ่ม'}</b></p></div>`;}).join('');
+  const r=b.rows.slice(0,backSpan),hit=r.filter(y=>y.rank).length;
+  $('oBox').innerHTML=`<h2>${t} ทีละงวด</h2><p>แต่ละงวดเลือก ${K} ชุดจากผลก่อนหน้างวดนั้นเท่านั้น แถวสีเขียวคืองวดที่ตรงกัน</p>${todSpan()}
+  <div class="bsw"><button class="mini" type="button" data-only="" aria-pressed="${!backOnly}">ทุกงวด (${r.length})</button><button class="mini" type="button" data-only="1" aria-pressed="${backOnly}">เฉพาะงวดที่ตรง (${hit})</button></div>
+  <table><thead><tr><th>งวดวันที่</th><th>ชุดที่โปรแกรมเลือก</th><th>ผลที่ออกจริง</th></tr></thead><tbody>${r.map((y,i)=>backOnly&&!y.rank?'':`<tr class="${y.rank?'ok':''}"><td>${shortDate(y.d)}</td><td><details data-i="${i}"><summary>${y.pick.slice(0,3).join(' ')} … ดู ${y.pick.length} ชุด</summary><div class="tnums"></div></details></td><td><b class="${y.rank?'':'no'}">${y.w}</b> ${y.rank?`<span class="hit">✓ ตรงชุด ${y.q}</span>`:'<span style="white-space:nowrap">ไม่ตรง</span>'}</td></tr>`).join('')}</tbody></table>`;
+}
+$('viewTod').addEventListener('click',e=>{const{only:o,span:s,sort:q}=e.target.dataset;if(q!==undefined){todSort=!!q;return drawTodTab();}if(o!==undefined)backOnly=!!o;else if(s)backSpan=+s;else return;drawTod();});
+$('oQ').addEventListener('input',todFind);
+$('oBox').addEventListener('toggle',e=>{
+  const i=e.target.dataset?.i,el=e.target.querySelector?.('.tnums');if(i===undefined||!e.target.open||el.innerHTML)return;
+  const y=TODR[TNOW.x].rows[i];el.innerHTML=y.pick.map(s=>s===y.q?`<mark>${s}</mark>`:s).join(' ');
+},true);
 function route(stay){
   const id=lotOf(location.hash);
   const old=LOT,oldN=N;setLot(id);
@@ -2064,17 +2163,18 @@ function route(stay){
     renderTest();
   }
   showLot();
-  const add=location.hash===LOT.add,test=location.hash===LOT.test,back=backOn();
+  const add=location.hash===LOT.add,test=location.hash===LOT.test,back=backOn(),tod=!!todOn();
   if(test)renderTest();
   if(back)renderBack();
+  if(tod)renderTod();
   const two=want[0]==='2';
   $('subMenu').hidden=!two;$('viewNone').hidden=!none;
   if(none)$('noneMsg').textContent=`${LOT.a}ในฐานข้อมูลมีแค่ 3 ตัวบน ใส่ 2 ตัวล่างของแต่ละงวดได้ที่เมนู "บันทึกผลงวด" แล้วหน้านี้จะคำนวณให้เอง`;
   document.querySelectorAll('#subMenu a').forEach(a=>a.hash===(want==='2b'?LOT.two+'-b':LOT.two)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('viewAdd').hidden=!add;$('viewTest').hidden=!test;$('viewBack').hidden=!back;$('viewMain').hidden=add||test||back||none;
+  $('viewAdd').hidden=!add;$('viewTest').hidden=!test;$('viewBack').hidden=!back;$('viewTod').hidden=!tod;$('viewMain').hidden=add||test||back||tod||none;
   // จากหน้า 4 ตัวหรือ 2 ตัว เมนูเทียบผลพาไปชุดเดียวกัน
   const bk=$('pageMenu').lastElementChild;bk.hash=back?LOT.back:backUrl(id,want);
-  const cur=add?LOT.add:test?LOT.test:back?LOT.back:two?LOT.two:N===6?LOT.main6:N===4?LOT.main4:LOT.main;
+  const cur=add?LOT.add:test?LOT.test:back?LOT.back:tod?LOT.tod:two?LOT.two:N===6?LOT.main6:N===4?LOT.main4:LOT.main;
   document.querySelectorAll('#pageMenu a').forEach(a=>a.hash===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   // หน้าบันทึกผลและหน้าเทียบผล: แถบเลือกหวยเปลี่ยนหวยโดยไม่ออกจากหน้านั้น
   document.querySelectorAll('.lots a').forEach(a=>a.hash=add?LOTS[a.dataset.lot].add:back?backUrl(a.dataset.lot,backKind()):LOTS[a.dataset.lot].main);
