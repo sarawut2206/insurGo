@@ -316,9 +316,10 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 
 <!-- เทียบ 300 เลขของโปรแกรมกับผลจริงย้อนหลัง -->
 <section class="db" id="viewBack" hidden>
+  <nav class="menu" id="backMenu" aria-label="จำนวนตัวที่เทียบ"></nav>
   <div class="box">
-    <h2>300 เลขที่โปรแกรมเลือก เทียบกับผลที่ออกจริง 300 และ 500 งวดล่าสุด</h2>
-    <p>แต่ละหวยใช้วิธีที่ตรงมากที่สุดจาก 86 วิธีที่ลอง แต่ละงวดเลือก 300 เลข (3 ตัวบน) จากผลก่อนหน้างวดนั้นเท่านั้น แล้วดูว่าเลขที่ออกจริงอยู่ในชุดไหม</p>
+    <h2 id="bHead"></h2>
+    <p id="bLead"></p>
   </div>
   <div class="box" id="bNext"></div>
   <h2 class="bh">300 งวดล่าสุด</h2>
@@ -1720,7 +1721,7 @@ function rankDefault(n){
 }
 // จัดอันดับจากรายการผลที่ให้มา (ใช้กับผลก่อนหน้างวดใดงวดหนึ่งได้)
 function rankOf(D,n){
-  const P=n===4?PRESETS4.balanced:PRESETS.balanced;
+  const P=(n===4?PRESETS4:n===2?PRESETS2:PRESETS).balanced;
   const w=SLOTS[n].map(x=>P['w'+x[0]]/100),f=P.wFreq/100,C=new Map();
   D.forEach(k=>C.set(k,(C.get(k)||0)+1));
   const mx=Math.max(...C.values());
@@ -1828,10 +1829,30 @@ function showLot(){
 //  เทียบผลย้อนหลัง: 300 เลขจากผลก่อนหน้างวดนั้น กับเลขที่ออกจริง
 // ══════════════════════════════════════════════
 const BACK_SPANS=[300,500],BACK_N=Math.max(...BACK_SPANS),BACK={};let backOnly=false,backRun=0,backSpan=BACK_SPANS[0];
-const backOn=()=>location.hash===LOT.back;
-async function calcBack(k){
-  const A=at(k,allDraws),sig=JSON.stringify(A.slice(0,A.length-BASE_LEN[k]))+A.length;
-  if(BACK[k]?.sig===sig)return;
+// ชุดที่เทียบ: ที่อยู่ต่อท้ายหน้า back, จำนวนเลขที่เลือก, จำนวนเลขทั้งหมด (2 ตัวเลือก 30 จาก 100 = สัดส่วนเดียวกับ 300 จาก 1,000)
+const BK={4:{h:'-4',K:300,all:10000},3:{h:'',K:300,all:1000},'2t':{h:'-2',K:30,all:100},'2b':{h:'-2b',K:30,all:100}};
+let BKIND='3';
+const backKind=()=>Object.keys(BK).find(x=>location.hash===LOT.back+BK[x].h);
+const backOn=()=>!!backKind();
+const backHas=(k,x)=>x==='4'?!!LOTS[k].main4:x!=='2b'||LOTS[k].base.some(r=>r[2]);
+const backUrl=(k,x)=>LOTS[k].back+(backHas(k,x)?BK[x].h:'');
+const backName=(k,x)=>x==='4'&&LOTS[k].top4?'4 ตัวบน':KNAME[x];
+const backKey=(k,x=BKIND)=>x==='3'?k:k+':'+x;
+const backRows=(k,x)=>at(k,()=>allDraws().map(([d,t,b,m])=>[d,pick(t,b,m,x)]).filter(r=>r[1]));
+const backPick=(D,x)=>rankOf(D,+x[0]).slice(0,BK[x].K);
+async function calcBack(k,kind){
+  const all=at(k,allDraws),sig=JSON.stringify(all.slice(0,all.length-BASE_LEN[k]))+all.length,key=backKey(k,kind);
+  if(BACK[key]?.sig===sig)return;
+  const A=backRows(k,kind);
+  if(kind!=='3'){
+    const D=A.map(x=>x[1]),rows=[],now=new Set(backPick(D,kind));
+    for(let i=0;i<Math.min(BACK_N,D.length-1);i++){
+      const p=backPick(D.slice(i+1),kind);
+      rows.push({d:A[i][0],w:D[i],pick:p,rank:p.indexOf(D[i])+1,now:now.has(D[i])});
+      if(i%20===19)await new Promise(r=>setTimeout(r));
+    }
+    BACK[key]={sig,rows,all:BK[kind].all};return;
+  }
   const D=A.map(x=>x[1]),X=D.map(Number),c=Array(1000).fill(0),rows=[];
   X.forEach(x=>c[x]++);
   const now=new Set(bestPick(k,X,c));
@@ -1842,12 +1863,12 @@ async function calcBack(k){
     if(i%20===19)await new Promise(r=>setTimeout(r));
   }
   rows.forEach(x=>x.now=now.has(x.w));
-  BACK[k]={sig,rows};
+  BACK[k]={sig,rows,all:1000};
 }
 // สรุปเฉพาะ n งวดล่าสุด
 function backStat(b,n){
   const rows=b.rows.slice(0,n);
-  return{rows,hit:rows.filter(x=>x.rank).length,exp:rows.reduce((s,x)=>s+x.pick.length/1000,0),peek:rows.filter(x=>x.now).length};
+  return{rows,hit:rows.filter(x=>x.rank).length,exp:rows.reduce((s,x)=>s+x.pick.length/b.all,0),peek:rows.filter(x=>x.now).length};
 }
 const BASE_LEN=Object.fromEntries(Object.entries(LOTS).map(([k,l])=>[k,l.base.length]));
 // วิธีจัดอันดับครบ 1,000 เลข คะแนนมาก = เลือกก่อน ใช้เฉพาะผลก่อนหน้า (H ล่าสุดอยู่หน้า)
@@ -1887,13 +1908,15 @@ async function calcWay(k){
   WAY[k]={sig,ranks,next,old};
 }
 function drawWay(){
-  const k=lotId(),b=BACK[k],w=WAY[k];
+  const k=lotId(),b=BACK[backKey(k)],w=WAY[k],is3=BKIND==='3';
+  $('bWay').hidden=!is3;
   const sw=`<div class="bsw">${BACK_SPANS.map(s=>`<button class="mini" type="button" data-span="${s}" aria-pressed="${s===backSpan}">${s} งวดล่าสุด</button>`).join('')}</div>`;
   if(!b){$('bDig').innerHTML=$('bWay').innerHTML='<p>กำลังคำนวณ…</p>';return;}
   const rows=b.rows.slice(0,backSpan),n=rows.length;
-  $('bDig').innerHTML=`<h2>เลขเด่นประจำหลัก ${LOT.a}</h2><p>จำนวนครั้งที่แต่ละเลขออกในหลักนั้น เรียงจากมากไปน้อย กรอบทองคือ 3 อันดับแรก ถ้าออกเท่ากันหมดจะได้เลขละ ${n/10} ครั้ง</p>${sw}
-  ${['หลักร้อย','หลักสิบ','หลักหน่วย'].map((t,p)=>{const c=Array(10).fill(0);rows.forEach(x=>c[+x.w[p]]++);
+  $('bDig').innerHTML=`<h2>เลขเด่นประจำหลัก ${LOT.a} ${backName(k,BKIND)}</h2><p>จำนวนครั้งที่แต่ละเลขออกในหลักนั้น เรียงจากมากไปน้อย กรอบทองคือ 3 อันดับแรก ถ้าออกเท่ากันหมดจะได้เลขละ ${n/10} ครั้ง</p>${sw}
+  ${SLOTS[+BKIND[0]].map(([,t],p)=>{const c=Array(10).fill(0);rows.forEach(x=>c[+x.w[p]]++);
     return`<b>${t}</b><div class="dg">${c.map((v,d)=>[d,v]).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).map(([d,v],i)=>`<div class="${i<3?'top':''}"><b>${d}</b><small>${v} ครั้ง</small></div>`).join('')}</div>`;}).join('')}`;
+  if(!is3)return;
   if(!w||w.sig!==b.sig){$('bWay').innerHTML='<h2>เทียบวิธีคำนวณ</h2><p>กำลังลองแต่ละวิธี…</p>';return;}
   const old=w.old.slice(0,n).filter(Boolean).length,S=w.ranks.map(r=>WAY_K.map(K=>r.slice(0,n).filter(x=>x<K).length)),top=Math.max(...S.map(s=>s[0]),old);
   const pc=v=>`<b>${(v/n*100).toFixed(1)}%</b> <small>${v} งวด</small>`,rg=WAY_K.map(K=>luckRange(n,K/1000).map(v=>(v/n*100).toFixed(0)));
@@ -1910,10 +1933,13 @@ $('bWay').addEventListener('toggle',e=>{
   const a=WAY[lotId()].next[j];el.innerHTML=`<b>300 เลขแรก</b><br>${a.slice(0,300).join(' ')}<br><br><b>เพิ่มอีก 300 เลขให้ครบ 600</b><br>${a.slice(300,600).join(' ')}`;
 },true);
 async function renderBack(){
-  const run=++backRun,ids=[lotId(),...Object.keys(LOTS).filter(k=>LOTS[k]!==LOT)];
-  $('bNext').innerHTML=pickHtml();drawBack();
-  for(const k of ids){await calcBack(k);if(run!==backRun)return;drawBack();}
-  await calcWay(ids[0]);if(run===backRun)drawWay();
+  const run=++backRun,x=BKIND=backKind(),k0=lotId(),ids=[k0,...Object.keys(LOTS).filter(k=>LOTS[k]!==LOT)].filter(k=>backHas(k,x)),{K,all}=BK[x],nm=backName(k0,x);
+  $('backMenu').innerHTML=Object.keys(BK).sort((a,b)=>'4 3 2t 2b'.indexOf(a)-'4 3 2t 2b'.indexOf(b)).filter(y=>backHas(k0,y)).map(y=>`<a href="${backUrl(k0,y)}"${y===x?' aria-current="page"':''}>${backName(k0,y)}</a>`).join('');
+  $('bHead').textContent=`${nm}: ${K} เลขที่โปรแกรมเลือก เทียบกับผลที่ออกจริง 300 และ 500 งวดล่าสุด`;
+  $('bLead').textContent=(x==='3'?'แต่ละหวยใช้วิธีที่ตรงมากที่สุดจาก 86 วิธีที่ลอง ':'ใช้สูตร Balanced v3 ')+`แต่ละงวดเลือก ${K} เลขจาก ${all.toLocaleString('en-US')} เลข โดยดูผลก่อนหน้างวดนั้นเท่านั้น แล้วดูว่าเลขที่ออกจริงอยู่ในชุดไหม`;
+  $('bNext').innerHTML=x==='3'?pickHtml():backNext(x);drawBack();
+  for(const k of ids){await calcBack(k,x);if(run!==backRun)return;drawBack();}
+  if(x==='3')await calcWay(ids[0]);if(run===backRun)drawWay();
 }
 // วิธีที่โปรแกรมใช้เลือก 300 เลขของแต่ละหวย: ตรงมากที่สุดใน 300 งวดถึงวันที่ to จาก 86 วิธี (เลือกหลังเห็นผลแล้ว)
 // fair = ผลเมื่อเลือกวิธีจากงวดที่เก่ากว่า แล้ววัดกับ 300 งวดเดียวกัน
@@ -1932,6 +1958,12 @@ function pickHtml(){
   <div class="bsw"><button class="mini" type="button" data-copy="1">คัดลอก ${a.length} เลข</button></div>
   <details><summary>ดูครบ ${a.length} เลข</summary><div class="tnums">${a.join(' ')}</div></details>`;
 }
+function backNext(x){
+  const k=lotId(),a=backPick(backRows(k,x).map(r=>r[1]),x),{K,all}=BK[x];
+  return`<h2>${LOT.a} ${backName(k,x)} ${a.length} เลขที่โปรแกรมเลือกสำหรับงวดหน้า</h2><p>สูตร Balanced v3 · ปรับใหม่เองเมื่อบันทึกผลงวด · ถ้าสุ่มเลือก ${K} จาก ${all.toLocaleString('en-US')} เลข โอกาสถูกงวดละ ${K/all*100}%</p>
+  <div class="bsw"><button class="mini" type="button" data-copy="1">คัดลอก ${a.length} เลข</button></div>
+  <details><summary>ดูครบ ${a.length} เลข</summary><div class="tnums">${a.join(' ')}</div></details>`;
+}
 function drawPick(){const on=KIND==='3';$('pickBox').hidden=!on;if(on)$('mNext').innerHTML=pickHtml();}
 ['bNext','mNext'].forEach(id=>$(id).addEventListener('click',async e=>{
   if(!e.target.dataset.copy)return;
@@ -1939,28 +1971,30 @@ function drawPick(){const on=KIND==='3';$('pickBox').hidden=!on;if(on)$('mNext')
   catch{$(id).querySelector('details').open=true;e.target.textContent='คัดลอกไม่ได้ เลือกเลขด้านล่างแทน';}
 }));
 function drawBack(){
+  const x=BKIND,top=BK[x].K;
   drawWay();
   for(const span of BACK_SPANS)$('bSum'+span).innerHTML=Object.entries(LOTS).map(([k,l])=>{
-    const b=BACK[k]&&backStat(BACK[k],span),on=l===LOT?' on':'';
+    const B=BACK[backKey(k)],b=B&&backStat(B,span),on=l===LOT?' on':'';
+    if(!backHas(k,x))return'';
     if(!b)return`<div class="box${on}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2><p>กำลังคำนวณ…</p></div>`;
     const n=b.rows.length,[lo,hi]=luckRange(n,b.exp/n);
     return`<div class="box${on}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2><div class="big">ตรง ${b.hit} งวด <small>จาก ${n} งวด (${(b.hit/n*100).toFixed(1)}%)</small></div>
-    <p>ถ้าสุ่มเลือกเลขจำนวนเท่ากัน จะตรงราว ${Math.round(b.exp)} งวด (ปกติ ${lo} ถึง ${hi})</p><p><b>เลือกวิธีหลังเห็นผลแล้ว งวดหน้ายังราว 30%</b></p></div>`;
+    <p>ถ้าสุ่มเลือกเลขจำนวนเท่ากัน จะตรงราว ${Math.round(b.exp)} งวด (ปกติ ${lo} ถึง ${hi})</p><p><b>${x==='3'?'เลือกวิธีหลังเห็นผลแล้ว งวดหน้ายังราว 30%':b.hit>hi?'ตรงมากกว่าที่การสุ่มมักจะได้':b.hit<lo?'ตรงน้อยกว่าที่การสุ่มมักจะได้':'ยังไม่ต่างจากการสุ่ม'}</b></p></div>`;
   }).join('');
-  const k=lotId(),b=BACK[k]&&backStat(BACK[k],backSpan);
+  const k=lotId(),B=BACK[backKey(k)],b=B&&backStat(B,backSpan);
   if(!b){$('bBox').innerHTML=`<p>กำลังคำนวณ${LOT.a}…</p>`;return;}
-  const n=b.rows.length,few=b.rows.filter(x=>x.pick.length<LOCK_N).length;
-  $('bBox').innerHTML=`<h2>${LOT.a}ทีละงวด</h2><p>งวดล่าสุดอยู่บนสุด แถวสีเขียวคืองวดที่ตรงกัน กดดูเลขทั้งหมดของแต่ละงวดได้${few?` · ${few} งวดแรก ๆ มีผลก่อนหน้าน้อย โปรแกรมจึงเลือกได้ไม่ถึง ${LOCK_N} เลข (น้อยสุด ${Math.min(...b.rows.map(x=>x.pick.length))} เลข)`:''}</p>
+  const n=b.rows.length,few=b.rows.filter(x=>x.pick.length<top).length;
+  $('bBox').innerHTML=`<h2>${LOT.a} ${backName(k,x)} ทีละงวด</h2><p>งวดล่าสุดอยู่บนสุด แถวสีเขียวคืองวดที่ตรงกัน กดดูเลขทั้งหมดของแต่ละงวดได้${few?` · ${few} งวดแรก ๆ มีผลก่อนหน้าน้อย โปรแกรมจึงเลือกได้ไม่ถึง ${top} เลข (น้อยสุด ${Math.min(...b.rows.map(x=>x.pick.length))} เลข)`:''}</p>
   <div class="bsw">${BACK_SPANS.map(s=>`<button class="mini" type="button" data-span="${s}" aria-pressed="${s===backSpan}">${s} งวดล่าสุด</button>`).join('')}</div>
   <div class="bsw"><button class="mini" type="button" data-only="" aria-pressed="${!backOnly}">ทุกงวด (${n})</button><button class="mini" type="button" data-only="1" aria-pressed="${backOnly}">เฉพาะงวดที่ตรง (${b.hit})</button></div>
   <table><thead><tr><th>งวดวันที่</th><th>เลขที่โปรแกรมเลือก</th><th>ผลที่ออกจริง</th></tr></thead><tbody>${b.rows.map((x,i)=>backOnly&&!x.rank?'':`<tr class="${x.rank?'ok':''}"><td>${shortDate(x.d)}</td><td><details data-i="${i}"><summary>${x.pick.slice(0,3).join(' ')} … ดู ${x.pick.length} เลข</summary><div class="tnums"></div></details></td><td><b class="${x.rank?'':'no'}">${x.w}</b> ${x.rank?`<span class="hit">✓ ตรง อันดับ ${x.rank}</span>`:'<span style="white-space:nowrap">ไม่ตรง</span>'}</td></tr>`).join('')}</tbody></table>
-  <p style="margin-top:14px">ถ้าเอาอันดับ 300 ตัวแรกของวันนี้ไปเทียบกับ ${n} งวดเดิม จะตรงถึง ${b.peek} งวด แต่ตัวเลขนี้สูงเกินจริง เพราะอันดับวันนี้รวมผลของงวดเหล่านั้นไว้แล้ว เหมือนเห็นคำตอบก่อนเลือก${LOT.approx?' · '+LOT.note:''}</p>`;
+  <p style="margin-top:14px">ถ้าเอา ${top} อันดับแรกของวันนี้ไปเทียบกับ ${n} งวดเดิม จะตรงถึง ${b.peek} งวด แต่ตัวเลขนี้สูงเกินจริง เพราะอันดับวันนี้รวมผลของงวดเหล่านั้นไว้แล้ว เหมือนเห็นคำตอบก่อนเลือก${LOT.approx?' · '+LOT.note:''}</p>`;
 }
 $('viewBack').addEventListener('click',e=>{const{only:o,span:s}=e.target.dataset;if(o!==undefined)backOnly=!!o;else if(s)backSpan=+s;else return;drawBack();});
 $('bBox').addEventListener('toggle',e=>{
   const i=e.target.dataset?.i,el=e.target.querySelector?.('.tnums');
   if(i===undefined||!e.target.open||el.innerHTML)return;
-  const x=BACK[lotId()].rows[i];el.innerHTML=x.pick.map(n=>n===x.w?`<mark>${n}</mark>`:n).join(' ');
+  const x=BACK[backKey(lotId())].rows[i];el.innerHTML=x.pick.map(n=>n===x.w?`<mark>${n}</mark>`:n).join(' ');
 },true);
 function route(stay){
   const id=lotOf(location.hash);
@@ -1983,10 +2017,12 @@ function route(stay){
   if(none)$('noneMsg').textContent=`${LOT.a}ในฐานข้อมูลมีแค่ 3 ตัวบน ใส่ 2 ตัวล่างของแต่ละงวดได้ที่เมนู "บันทึกผลงวด" แล้วหน้านี้จะคำนวณให้เอง`;
   document.querySelectorAll('#subMenu a').forEach(a=>a.hash===(want==='2b'?LOT.two+'-b':LOT.two)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('viewAdd').hidden=!add;$('viewTest').hidden=!test;$('viewBack').hidden=!back;$('viewMain').hidden=add||test||back||none;
+  // จากหน้า 4 ตัวหรือ 2 ตัว เมนูเทียบผลพาไปชุดเดียวกัน
+  const bk=$('pageMenu').lastElementChild;bk.hash=back?LOT.back:backUrl(id,want);
   const cur=add?LOT.add:test?LOT.test:back?LOT.back:two?LOT.two:N===4?LOT.main4:LOT.main;
   document.querySelectorAll('#pageMenu a').forEach(a=>a.hash===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   // หน้าบันทึกผลและหน้าเทียบผล: แถบเลือกหวยเปลี่ยนหวยโดยไม่ออกจากหน้านั้น
-  document.querySelectorAll('.lots a').forEach(a=>a.hash=add?LOTS[a.dataset.lot].add:back?LOTS[a.dataset.lot].back:LOTS[a.dataset.lot].main);
+  document.querySelectorAll('.lots a').forEach(a=>a.hash=add?LOTS[a.dataset.lot].add:back?backUrl(a.dataset.lot,backKind()):LOTS[a.dataset.lot].main);
   document.querySelectorAll('.cards .box').forEach(c=>c.classList.toggle('on',c.dataset.lot===id));
   if(stay)return;
   window.scrollTo({top:0,behavior:'instant'});
