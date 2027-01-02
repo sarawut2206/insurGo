@@ -72,6 +72,10 @@ body:not(.n4) .k4,body.n2 .k3{display:none!important}
 .cards .box{border-top:5px solid var(--lc);margin-bottom:0}
 .cards .box.on{border-color:var(--lc)}
 .cards h2{font-size:22px}
+.bsum{margin-bottom:16px}.bsum .big{font-size:34px;font-weight:800;color:var(--text);line-height:1.3}.bsum .big small{font-size:15px;font-weight:600;color:var(--text2)}
+#bBox td:last-child,#bBox th:last-child{text-align:left;white-space:normal}#bBox td{vertical-align:top}#bBox table{table-layout:fixed}#bBox th:first-child{width:24%}#bBox th:last-child{width:26%}
+#bBox td b{font-size:22px}#bBox td b.no{color:var(--text2)}#bBox tr.ok td{background:rgba(46,204,113,.1)}#bBox summary{margin-top:0}#bBox .hit,#bBox mark{color:#2ecc71;font-weight:700;background:none}#bBox mark{outline:2px solid #2ecc71;padding:0 3px}
+.bsw{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.bsw .mini[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#000;font-weight:700}
 .cards .db-form{grid-template-columns:1fr 1fr}.cards .db-form .d,.cards .db-form .btn{grid-column:1/-1}
 .cards .db-form .btn{margin-top:0;font-size:17px;background:var(--lc);border-color:var(--lc);color:#fff}
 .cards h3{font-size:15px;margin-top:14px}
@@ -293,6 +297,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
   <a href="#two">📊 วิเคราะห์ 2 ตัว</a>
   <a href="#add">➕ บันทึกผลงวด</a>
   <a href="#test">🔒 ทดสอบล่วงหน้า</a>
+  <a href="#back">🆚 เทียบผลย้อนหลัง</a>
 </nav>
 
 <nav class="menu" id="subMenu" aria-label="2 ตัวบนหรือ 2 ตัวล่าง" hidden>
@@ -308,6 +313,16 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
     <form class="db-act" id="codeForm"><input id="codeIn" type="password" autocomplete="current-password" placeholder="รหัสบันทึก" aria-label="รหัสบันทึก"/><button class="btn gold" type="submit">เชื่อมเครื่องนี้</button></form>
   </div>
   <div class="cards" id="dbCards"></div></section>
+
+<!-- เทียบ 300 เลขของโปรแกรมกับผลจริงย้อนหลัง -->
+<section class="db" id="viewBack" hidden>
+  <div class="box">
+    <h2>300 เลขที่โปรแกรมเลือก เทียบกับผลที่ออกจริง 300 งวดล่าสุด</h2>
+    <p>แต่ละงวด โปรแกรมเลือก 300 อันดับแรก (3 ตัวบน สูตร Balanced v3) จากผลก่อนหน้างวดนั้นเท่านั้น เหมือนเลือกไว้ก่อนหวยออก แล้วดูว่าเลขที่ออกจริงอยู่ใน 300 เลขนั้นไหม</p>
+  </div>
+  <div class="cards bsum" id="bSum"></div>
+  <div class="box" id="bBox"></div>
+</section>
 
 <!-- ทดสอบล่วงหน้า -->
 <section class="db" id="viewTest" hidden>
@@ -879,13 +894,13 @@ const THAI=`
 
 // base = [วันที่, 3 ตัวบน, 2 ตัวล่าง] ใหม่ไปเก่า (วันที่ว่าง = ไม่ทราบ), due = วันไหนควรมีผล (ไม่ใส่ = ทุกวัน), key = ที่เก็บงวดที่ผู้ใช้บันทึกเอง (แยกกันคนละหวย)
 const LOTS={
-  hanoi:{a:'หวยฮานอย',b:'รัฐบาล',flag:'🇻🇳',file:'hanoi',key:'hanoi-draws',main:'#main',add:'#add',two:'#two',test:'#test',close:18, // close = ปิดล็อกกี่โมง เวลาไทย (ก่อนหวยเริ่มออก)
+  hanoi:{a:'หวยฮานอย',b:'รัฐบาล',flag:'🇻🇳',file:'hanoi',key:'hanoi-draws',main:'#main',add:'#add',two:'#two',test:'#test',back:'#back',close:18, // close = ปิดล็อกกี่โมง เวลาไทย (ก่อนหวยเริ่มออก)
     approx:'2026-06-10',note:'≈ คือวันที่โดยประมาณ ก่อน 10 มิ.ย. 2569 นับถอยหลังวันละหนึ่งงวด จึงอาจคลาดจากวันจริงได้',
     base:HANOI.map((t,i)=>[addDays(HANOI_LAST,-i),t,''])},
-  lao:{a:'หวยลาว',b:'พัฒนา',flag:'🇱🇦',file:'lao',key:'lao-draws',main:'#lao',add:'#lao-add',two:'#lao2',test:'#lao-test',close:20,main4:'#lao4',
+  lao:{a:'หวยลาว',b:'พัฒนา',flag:'🇱🇦',file:'lao',key:'lao-draws',main:'#lao',add:'#lao-add',two:'#lao2',test:'#lao-test',back:'#lao-back',close:20,main4:'#lao4',
     due:d=>![0,6].includes(new Date(d).getUTCDay()),skip:'วันที่งดออกผลข้ามได้', // ออกจันทร์ถึงศุกร์
     base:LAO},
-  thai:{a:'หวยไทย',b:'รัฐบาล',flag:'🇹🇭',file:'thai',key:'thai-draws',main:'#thai',add:'#thai-add',two:'#thai2',test:'#thai-test',close:14,note:'ข้อมูลครบทุกงวดตั้งแต่ 16 ม.ค. 2533 ก่อนปี 2538 รางวัลที่ 1 มี 7 หลัก 3 ตัวบนคือสามหลักท้าย',
+  thai:{a:'หวยไทย',b:'รัฐบาล',flag:'🇹🇭',file:'thai',key:'thai-draws',main:'#thai',add:'#thai-add',two:'#thai2',test:'#thai-test',back:'#thai-back',close:14,note:'ข้อมูลครบทุกงวดตั้งแต่ 16 ม.ค. 2533 ก่อนปี 2538 รางวัลที่ 1 มี 7 หลัก 3 ตัวบนคือสามหลักท้าย',
     // ออกวันที่ 1 และ 16 ยกเว้น 2 ม.ค. 17 ม.ค. และ 2 พ.ค.
     due:d=>{const m=d.slice(5);return['01-02','01-17','05-02'].includes(m)||(/-(01|16)$/.test(m)&&!['01-01','01-16','05-01'].includes(m));},skip:'ถ้าเลื่อนวันออก ให้เลือกวันที่ออกจริง',
     base:THAI},
@@ -1458,7 +1473,7 @@ document.getElementById('formula').addEventListener('change',applyFormulaSelect)
 // ══════════════════════════════════════════════
 const $=id=>document.getElementById(id);
 function say(id,text,ok){$(id).textContent=text;$(id).className='db-msg '+(ok?'ok':'err');}
-function refresh(){if(!hasKind(KIND))return route(true);loadData();run();renderDb();renderTest();}
+function refresh(){if(!hasKind(KIND))return route(true);loadData();run();renderDb();renderTest();if(backOn())renderBack();}
 // ทำงานกับหวยอีกตัวชั่วคราว โดยไม่เปลี่ยนหวยที่เปิดดูอยู่
 function at(id,fn){const o=lotId();setLot(id);try{return fn();}finally{setLot(o);}}
 const lotId=()=>Object.keys(LOTS).find(k=>LOTS[k]===LOT);
@@ -1691,7 +1706,11 @@ function allDraws(){return[...dbDraws().map(([d,[t,b]])=>[d,t,b]),...BASE];}
 
 // อันดับจากสูตร Balanced v3 ค่าเริ่มต้น ไม่ขึ้นกับแถบเลื่อนที่ผู้ใช้ปรับ (คะแนนเดียวกับ scoreNum)
 function rankDefault(n){
-  const D=allDraws().map(([,t,b])=>n===4?num4(t,b):t).filter(Boolean),P=n===4?PRESETS4.balanced:PRESETS.balanced;
+  return rankOf(allDraws().map(([,t,b])=>n===4?num4(t,b):t).filter(Boolean),n);
+}
+// จัดอันดับจากรายการผลที่ให้มา (ใช้กับผลก่อนหน้างวดใดงวดหนึ่งได้)
+function rankOf(D,n){
+  const P=n===4?PRESETS4.balanced:PRESETS.balanced;
   const w=SLOTS[n].map(x=>P['w'+x[0]]/100),f=P.wFreq/100,C=new Map();
   D.forEach(k=>C.set(k,(C.get(k)||0)+1));
   const mx=Math.max(...C.values());
@@ -1790,10 +1809,55 @@ function showLot(){
   [0,1].forEach(i=>$('kL'+i).textContent='เด่น '+SLOTS[N][i][1]);
   $('lotA').textContent=LOT.a;$('lotB').textContent=LOT.b;
   $('lotTag').textContent=`${LOT.a} ${LOT.b}`;$('lotFoot').textContent=`${LOT.flag} ${LOT.a} ${LOT.b}`;
-  const[m,m4,m2,a,ts]=$('pageMenu').children;m2.hash=LOT.two;const[u,l]=$('subMenu').children;u.hash=LOT.two;l.hash=LOT.two+'-b';m.hash=LOT.main;a.hash=LOT.add;ts.hash=LOT.test;
+  const[m,m4,m2,a,ts,bk]=$('pageMenu').children;bk.hash=LOT.back;m2.hash=LOT.two;const[u,l]=$('subMenu').children;u.hash=LOT.two;l.hash=LOT.two+'-b';m.hash=LOT.main;a.hash=LOT.add;ts.hash=LOT.test;
   m.textContent='📊 วิเคราะห์ 3 ตัว';m4.hidden=!LOT.main4;
   document.querySelectorAll('.lots a').forEach(x=>LOTS[x.dataset.lot]===LOT?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));
 }
+// ══════════════════════════════════════════════
+//  เทียบผลย้อนหลัง: 300 เลขจากผลก่อนหน้างวดนั้น กับเลขที่ออกจริง
+// ══════════════════════════════════════════════
+const BACK_N=300,BACK={};let backOnly=false,backRun=0;
+const backOn=()=>location.hash===LOT.back;
+async function calcBack(k){
+  const A=at(k,allDraws),sig=JSON.stringify(A.slice(0,A.length-BASE_LEN[k]))+A.length;
+  if(BACK[k]?.sig===sig)return;
+  const D=A.map(x=>x[1]),rows=[];
+  for(let i=0;i<Math.min(BACK_N,D.length-1);i++){
+    const pick=rankOf(D.slice(i+1),3).slice(0,LOCK_N);
+    rows.push({d:A[i][0],w:D[i],pick,rank:pick.indexOf(D[i])+1});
+    if(i%20===19)await new Promise(r=>setTimeout(r));
+  }
+  const now=new Set(rankOf(D,3).slice(0,LOCK_N));
+  BACK[k]={sig,rows,hit:rows.filter(x=>x.rank).length,exp:rows.reduce((s,x)=>s+x.pick.length/1000,0),peek:rows.filter(x=>now.has(x.w)).length};
+}
+const BASE_LEN=Object.fromEntries(Object.entries(LOTS).map(([k,l])=>[k,l.base.length]));
+async function renderBack(){
+  const run=++backRun,ids=[lotId(),...Object.keys(LOTS).filter(k=>LOTS[k]!==LOT)];
+  drawBack();
+  for(const k of ids){await calcBack(k);if(run!==backRun)return;drawBack();}
+}
+function drawBack(){
+  $('bSum').innerHTML=Object.entries(LOTS).map(([k,l])=>{
+    const b=BACK[k],on=l===LOT?' on':'';
+    if(!b)return`<div class="box${on}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2><p>กำลังคำนวณ…</p></div>`;
+    const n=b.rows.length,[lo,hi]=luckRange(n,b.exp/n);
+    return`<div class="box${on}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2><div class="big">ตรง ${b.hit} งวด <small>จาก ${n} งวด (${(b.hit/n*100).toFixed(1)}%)</small></div>
+    <p>ถ้าสุ่มเลือกเลขจำนวนเท่ากัน จะตรงราว ${Math.round(b.exp)} งวด (ปกติ ${lo} ถึง ${hi})</p><p><b>${b.hit>hi?'ตรงมากกว่าที่การสุ่มมักจะได้':b.hit<lo?'ตรงน้อยกว่าที่การสุ่มมักจะได้':'ยังไม่ต่างจากการสุ่ม'}</b></p></div>`;
+  }).join('');
+  const k=lotId(),b=BACK[k];
+  if(!b){$('bBox').innerHTML=`<p>กำลังคำนวณ${LOT.a}…</p>`;return;}
+  const n=b.rows.length;
+  $('bBox').innerHTML=`<h2>${LOT.a}ทีละงวด</h2><p>งวดล่าสุดอยู่บนสุด แถวสีเขียวคืองวดที่ตรงกัน กดดูครบ 300 เลขของแต่ละงวดได้</p>
+  <div class="bsw"><button class="mini" type="button" data-only="" aria-pressed="${!backOnly}">ทุกงวด (${n})</button><button class="mini" type="button" data-only="1" aria-pressed="${backOnly}">เฉพาะงวดที่ตรง (${b.hit})</button></div>
+  <table><thead><tr><th>งวดวันที่</th><th>เลขที่โปรแกรมเลือก</th><th>ผลที่ออกจริง</th></tr></thead><tbody>${b.rows.map((x,i)=>backOnly&&!x.rank?'':`<tr class="${x.rank?'ok':''}"><td>${shortDate(x.d)}</td><td><details data-i="${i}"><summary>${x.pick.slice(0,3).join(' ')} … ดู ${x.pick.length} เลข</summary><div class="tnums"></div></details></td><td><b class="${x.rank?'':'no'}">${x.w}</b> ${x.rank?`<span class="hit">✓ ตรง อันดับ ${x.rank}</span>`:'<span style="white-space:nowrap">ไม่ตรง</span>'}</td></tr>`).join('')}</tbody></table>
+  <p style="margin-top:14px">ถ้าเอาอันดับ 300 ตัวแรกของวันนี้ไปเทียบกับ ${n} งวดเดิม จะตรงถึง ${b.peek} งวด แต่ตัวเลขนี้สูงเกินจริง เพราะอันดับวันนี้รวมผลของงวดเหล่านั้นไว้แล้ว เหมือนเห็นคำตอบก่อนเลือก${LOT.approx?' · '+LOT.note:''}</p>`;
+}
+$('bBox').addEventListener('click',e=>{const o=e.target.dataset.only;if(o!==undefined){backOnly=!!o;drawBack();}});
+$('bBox').addEventListener('toggle',e=>{
+  const i=e.target.dataset?.i,el=e.target.querySelector?.('.tnums');
+  if(i===undefined||!e.target.open||el.innerHTML)return;
+  const x=BACK[lotId()].rows[i];el.innerHTML=x.pick.map(n=>n===x.w?`<mark>${n}</mark>`:n).join(' ');
+},true);
 function route(stay){
   const id=lotOf(location.hash);
   const old=LOT,oldN=N;setLot(id);
@@ -1807,17 +1871,18 @@ function route(stay){
     renderTest();
   }
   showLot();
-  const add=location.hash===LOT.add,test=location.hash===LOT.test;
+  const add=location.hash===LOT.add,test=location.hash===LOT.test,back=backOn();
   if(test)renderTest();
+  if(back)renderBack();
   const two=want[0]==='2';
   $('subMenu').hidden=!two;$('viewNone').hidden=!none;
   if(none)$('noneMsg').textContent=`${LOT.a}ในฐานข้อมูลมีแค่ 3 ตัวบน ใส่ 2 ตัวล่างของแต่ละงวดได้ที่เมนู "บันทึกผลงวด" แล้วหน้านี้จะคำนวณให้เอง`;
   document.querySelectorAll('#subMenu a').forEach(a=>a.hash===(want==='2b'?LOT.two+'-b':LOT.two)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('viewAdd').hidden=!add;$('viewTest').hidden=!test;$('viewMain').hidden=add||test||none;
-  const cur=add?LOT.add:test?LOT.test:two?LOT.two:N===4?LOT.main4:LOT.main;
+  $('viewAdd').hidden=!add;$('viewTest').hidden=!test;$('viewBack').hidden=!back;$('viewMain').hidden=add||test||back||none;
+  const cur=add?LOT.add:test?LOT.test:back?LOT.back:two?LOT.two:N===4?LOT.main4:LOT.main;
   document.querySelectorAll('#pageMenu a').forEach(a=>a.hash===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  // หน้าบันทึกผล: แถบเลือกหวยพาไปกล่องของหวยนั้น ไม่ออกจากหน้านี้
-  document.querySelectorAll('.lots a').forEach(a=>a.hash=add?LOTS[a.dataset.lot].add:LOTS[a.dataset.lot].main);
+  // หน้าบันทึกผลและหน้าเทียบผล: แถบเลือกหวยเปลี่ยนหวยโดยไม่ออกจากหน้านั้น
+  document.querySelectorAll('.lots a').forEach(a=>a.hash=add?LOTS[a.dataset.lot].add:back?LOTS[a.dataset.lot].back:LOTS[a.dataset.lot].main);
   document.querySelectorAll('.cards .box').forEach(c=>c.classList.toggle('on',c.dataset.lot===id));
   if(stay)return;
   window.scrollTo({top:0,behavior:'instant'});
