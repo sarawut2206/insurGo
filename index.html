@@ -317,12 +317,15 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 <!-- เทียบ 300 เลขของโปรแกรมกับผลจริงย้อนหลัง -->
 <section class="db" id="viewBack" hidden>
   <div class="box">
-    <h2>300 เลขที่โปรแกรมเลือก เทียบกับผลที่ออกจริง 300 และ 500 งวดล่าสุด</h2>
-    <p>แต่ละงวด โปรแกรมเลือก 300 อันดับแรก (3 ตัวบน สูตร Balanced v3) จากผลก่อนหน้างวดนั้นเท่านั้น เหมือนเลือกไว้ก่อนหวยออก แล้วดูว่าเลขที่ออกจริงอยู่ใน 300 เลขนั้นไหม</p>
+    <h2>เลขที่โปรแกรมเลือก เทียบกับผลที่ออกจริง 300 และ 500 งวดล่าสุด</h2>
+    <p>แต่ละงวด โปรแกรมเลือกเลข 3 ตัวบนจากผลก่อนหน้างวดนั้นเท่านั้น เหมือนเลือกไว้ก่อนหวยออก แล้วดูว่าเลขที่ออกจริงอยู่ในชุดไหม มี 2 ชุด คือ 650 เลข (เลขเด่นประจำหลัก) และ 300 เลข (สูตร Balanced v3)</p>
   </div>
-  <h2 class="bh">300 งวดล่าสุด</h2>
+  <h2 class="bh">ชุด 650 เลข: ตรง 60% ขึ้นไป</h2>
+  <div class="cards bsum" id="bBig"></div>
+  <div class="box" id="bNext"></div>
+  <h2 class="bh">ชุด 300 เลข: 300 งวดล่าสุด</h2>
   <div class="cards bsum" id="bSum300"></div>
-  <h2 class="bh">500 งวดล่าสุด</h2>
+  <h2 class="bh">ชุด 300 เลข: 500 งวดล่าสุด</h2>
   <div class="cards bsum" id="bSum500"></div>
   <div class="box" id="bDig"></div>
   <div class="box" id="bWay"></div>
@@ -1843,7 +1846,7 @@ function backStat(b,n){
 }
 const BASE_LEN=Object.fromEntries(Object.entries(LOTS).map(([k,l])=>[k,l.base.length]));
 // วิธีจัดอันดับครบ 1,000 เลข คะแนนมาก = เลือกก่อน ใช้เฉพาะผลก่อนหน้า (H ล่าสุดอยู่หน้า)
-const WAY_K=[300,600],WAY={};
+const WAY_K=[300,600],BIG_K=650,WAY={};
 const DIG=Array.from({length:1000},(_,i)=>[i/100|0,(i/10|0)%10,i%10]),SORTED=DIG.map(d=>{const s=[...d].sort();return s[0]*100+s[1]*10+s[2];});
 const PAIRS=[[0,1],[1,2],[0,2]];
 function posCount(H){const P=[0,1,2].map(()=>Array(10).fill(1));for(const x of H)for(let p=0;p<3;p++)P[p][DIG[x][p]]++;return P;}
@@ -1870,7 +1873,7 @@ async function calcWay(k){
   const sig=BACK[k].sig;if(WAY[k]?.sig===sig)return;
   const X=at(k,allDraws).map(x=>+x[1]),c=Array(1000).fill(0),ranks=WAYS.map(()=>[]),n=BACK[k].rows.length;
   X.forEach(x=>c[x]++);
-  const next=WAYS.map(([,f])=>{const s=wayScore(f,X,c);return s.map((_,i)=>i).sort((a,b)=>s[b]-s[a]||a-b).slice(0,WAY_K[1]).map(x=>String(x).padStart(3,'0'));});
+  const next=WAYS.map(([,f])=>{const s=wayScore(f,X,c);return s.map((_,i)=>i).sort((a,b)=>s[b]-s[a]||a-b).slice(0,BIG_K).map(x=>String(x).padStart(3,'0'));});
   for(let i=0;i<n;i++){
     const w=X[i],H=X.slice(i+1);c[w]--;
     WAYS.forEach(([,f],j)=>{const s=wayScore(f,H,c);let r=0;for(let q=0;q<1000;q++)if(s[q]>s[w]||(s[q]===s[w]&&q<w))r++;ranks[j].push(r);});
@@ -1900,16 +1903,38 @@ function drawWay(){
 $('bWay').addEventListener('toggle',e=>{
   const j=e.target.dataset?.way,el=e.target.querySelector?.('.tnums');
   if(j===undefined||!e.target.open||el.innerHTML)return;
-  const a=WAY[lotId()].next[j];el.innerHTML=`<b>300 เลขแรก</b><br>${a.slice(0,300).join(' ')}<br><br><b>เพิ่มอีก 300 เลขให้ครบ 600</b><br>${a.slice(300).join(' ')}`;
+  const a=WAY[lotId()].next[j];el.innerHTML=`<b>300 เลขแรก</b><br>${a.slice(0,300).join(' ')}<br><br><b>เพิ่มอีก 300 เลขให้ครบ 600</b><br>${a.slice(300,600).join(' ')}`;
 },true);
 async function renderBack(){
   const run=++backRun,ids=[lotId(),...Object.keys(LOTS).filter(k=>LOTS[k]!==LOT)];
   drawBack();
   for(const k of ids){await calcBack(k);if(run!==backRun)return;drawBack();}
-  await calcWay(ids[0]);if(run===backRun)drawWay();
+  for(const k of ids){await calcWay(k);if(run!==backRun)return;drawBig();if(k===ids[0])drawWay();}
 }
+// ชุดใหญ่: วิธีแรกใน WAYS (เลขเด่นประจำหลัก) เลือก BIG_K เลขจาก 1,000
+function drawBig(){
+  const ok=k=>BACK[k]&&WAY[k]?.sig===BACK[k].sig;
+  $('bBig').innerHTML=Object.entries(LOTS).map(([k,l])=>{
+    const head=`<div class="box${l===LOT?' on':''}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2>`;
+    if(!ok(k))return head+'<p>กำลังคำนวณ…</p></div>';
+    return head+BACK_SPANS.map(s=>{const r=WAY[k].ranks[0].slice(0,s),v=r.filter(x=>x<BIG_K).length;
+      return`<div class="big">${(v/r.length*100).toFixed(1)}% <small>ตรง ${v} จาก ${r.length} งวดล่าสุด</small></div>`;}).join('')+`<p>ถ้าสุ่มเลือก ${BIG_K} เลข จะตรงราว ${BIG_K/10}%</p></div>`;
+  }).join('');
+  const k=lotId();
+  if(!ok(k)){$('bNext').innerHTML='<p>กำลังคำนวณ…</p>';return;}
+  const pay=rateOf(3),back=pay*BIG_K/1000,f=x=>Math.abs(x).toLocaleString('th-TH',{maximumFractionDigits:0}),win=pay-BIG_K;
+  $('bNext').innerHTML=`<h2>${LOT.a} ${BIG_K} เลขสำหรับงวดหน้า</h2><p>เรียงจากเลขเด่นประจำหลักมากไปน้อย จากผลทุกงวดในฐานข้อมูล ปรับใหม่เองเมื่อบันทึกผลงวด</p>
+  <p>ซื้อเลขละ 1 บาท ลงทุนงวดละ ${BIG_K} บาท ถ้าจ่ายบาทละ ${f(pay)}: งวดที่ตรง${win<0?'ยังขาดทุน':'ได้กำไร'} ${f(win)} บาท งวดที่ไม่ตรงเสีย ${BIG_K} บาท ระยะยาวได้คืนเฉลี่ยราว ${f(back)} บาทต่องวด ${back<BIG_K?'จึงขาดทุน':back>BIG_K?'':'จึงเท่าทุน ไม่ได้กำไรเพิ่มจากการถูกบ่อยขึ้น'}</p>
+  <div class="bsw"><button class="mini" type="button" id="bCopy">คัดลอก ${BIG_K} เลข</button></div>
+  <details><summary>ดูครบ ${BIG_K} เลข</summary><div class="tnums">${WAY[k].next[0].join(' ')}</div></details>`;
+}
+$('bNext').addEventListener('click',async e=>{
+  if(e.target.id!=='bCopy')return;
+  try{await navigator.clipboard.writeText(WAY[lotId()].next[0].join(' '));e.target.textContent='คัดลอกแล้ว';}
+  catch{$('bNext').querySelector('details').open=true;e.target.textContent='คัดลอกไม่ได้ เลือกเลขด้านล่างแทน';}
+});
 function drawBack(){
-  drawWay();
+  drawWay();drawBig();
   for(const span of BACK_SPANS)$('bSum'+span).innerHTML=Object.entries(LOTS).map(([k,l])=>{
     const b=BACK[k]&&backStat(BACK[k],span),on=l===LOT?' on':'';
     if(!b)return`<div class="box${on}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2><p>กำลังคำนวณ…</p></div>`;
