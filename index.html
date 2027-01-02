@@ -318,17 +318,14 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 <section class="db" id="viewBack" hidden>
   <div class="box">
     <h2>เลขที่โปรแกรมเลือก เทียบกับผลที่ออกจริง 300 และ 500 งวดล่าสุด</h2>
-    <p>แต่ละงวด โปรแกรมเลือกเลข 3 ตัวบนจากผลก่อนหน้างวดนั้นเท่านั้น เหมือนเลือกไว้ก่อนหวยออก แล้วดูว่าเลขที่ออกจริงอยู่ในชุดไหม มี 3 ชุด คือ 850 กับ 650 เลข (เลขเด่นประจำหลัก) และ 300 เลข (สูตร Balanced v3)</p>
+    <p>ทุกชุดใช้ 300 เลข (3 ตัวบน) ชุดแรกเลือกจากผล 300 งวดล่าสุดโดยตรง จึงตรงกับอดีตเกือบทั้งหมด ชุดเดิมของโปรแกรม (สูตร Balanced v3) เลือกจากผลก่อนหน้าแต่ละงวดเท่านั้น เหมือนเลือกไว้ก่อนหวยออก</p>
   </div>
-  <h2 class="bh">ชุด 850 เลข: ตรงราว 80 ถึง 90%</h2>
-  <div class="cards bsum" id="bBig850"></div>
-  <div class="box" id="bNext850"></div>
-  <h2 class="bh">ชุด 650 เลข: ตรง 60% ขึ้นไป</h2>
-  <div class="cards bsum" id="bBig650"></div>
-  <div class="box" id="bNext650"></div>
-  <h2 class="bh">ชุด 300 เลข: 300 งวดล่าสุด</h2>
+  <h2 class="bh">ชุด 300 เลขที่ตรงกับ 300 งวดย้อนหลังมากที่สุด</h2>
+  <div class="cards bsum" id="bFit"></div>
+  <div class="box" id="bNext"></div>
+  <h2 class="bh">ชุดเดิมของโปรแกรม 300 เลข (เลือกก่อนรู้ผล): 300 งวดล่าสุด</h2>
   <div class="cards bsum" id="bSum300"></div>
-  <h2 class="bh">ชุด 300 เลข: 500 งวดล่าสุด</h2>
+  <h2 class="bh">ชุดเดิมของโปรแกรม 300 เลข (เลือกก่อนรู้ผล): 500 งวดล่าสุด</h2>
   <div class="cards bsum" id="bSum500"></div>
   <div class="box" id="bDig"></div>
   <div class="box" id="bWay"></div>
@@ -1849,7 +1846,7 @@ function backStat(b,n){
 }
 const BASE_LEN=Object.fromEntries(Object.entries(LOTS).map(([k,l])=>[k,l.base.length]));
 // วิธีจัดอันดับครบ 1,000 เลข คะแนนมาก = เลือกก่อน ใช้เฉพาะผลก่อนหน้า (H ล่าสุดอยู่หน้า)
-const WAY_K=[300,600],BIG_SETS=[850,650],WAY={};
+const WAY_K=[300,600],WAY={};
 const DIG=Array.from({length:1000},(_,i)=>[i/100|0,(i/10|0)%10,i%10]),SORTED=DIG.map(d=>{const s=[...d].sort();return s[0]*100+s[1]*10+s[2];});
 const PAIRS=[[0,1],[1,2],[0,2]];
 function posCount(H){const P=[0,1,2].map(()=>Array(10).fill(1));for(const x of H)for(let p=0;p<3;p++)P[p][DIG[x][p]]++;return P;}
@@ -1876,7 +1873,7 @@ async function calcWay(k){
   const sig=BACK[k].sig;if(WAY[k]?.sig===sig)return;
   const X=at(k,allDraws).map(x=>+x[1]),c=Array(1000).fill(0),ranks=WAYS.map(()=>[]),n=BACK[k].rows.length;
   X.forEach(x=>c[x]++);
-  const next=WAYS.map(([,f])=>{const s=wayScore(f,X,c);return s.map((_,i)=>i).sort((a,b)=>s[b]-s[a]||a-b).slice(0,Math.max(...BIG_SETS)).map(x=>String(x).padStart(3,'0'));});
+  const next=WAYS.map(([,f])=>{const s=wayScore(f,X,c);return s.map((_,i)=>i).sort((a,b)=>s[b]-s[a]||a-b).slice(0,WAY_K[1]).map(x=>String(x).padStart(3,'0'));});
   for(let i=0;i<n;i++){
     const w=X[i],H=X.slice(i+1);c[w]--;
     WAYS.forEach(([,f],j)=>{const s=wayScore(f,H,c);let r=0;for(let q=0;q<1000;q++)if(s[q]>s[w]||(s[q]===s[w]&&q<w))r++;ranks[j].push(r);});
@@ -1912,33 +1909,47 @@ async function renderBack(){
   const run=++backRun,ids=[lotId(),...Object.keys(LOTS).filter(k=>LOTS[k]!==LOT)];
   drawBack();
   for(const k of ids){await calcBack(k);if(run!==backRun)return;drawBack();}
-  for(const k of ids){await calcWay(k);if(run!==backRun)return;drawBig();if(k===ids[0])drawWay();}
+  for(const k of ids){await calcFit(k);if(run!==backRun)return;drawFit();}
+  await calcWay(ids[0]);if(run===backRun)drawWay();
 }
-// ชุดใหญ่: วิธีแรกใน WAYS (เลขเด่นประจำหลัก) เลือก K เลขจาก 1,000
-const drawBig=()=>BIG_SETS.forEach(drawSet);
-function drawSet(K){
-  const ok=k=>BACK[k]&&WAY[k]?.sig===BACK[k].sig;
-  $('bBig'+K).innerHTML=Object.entries(LOTS).map(([k,l])=>{
-    const head=`<div class="box${l===LOT?' on':''}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2>`;
+// ชุดที่ตรงกับอดีตมากที่สุด: เลขที่ออกใน FIT_N งวดล่าสุดก่อน แล้วเติมด้วยเลขที่เคยออกบ่อย และเลขเด่นประจำหลัก
+const FIT_N=300,FIT={};
+function fitScore(H){
+  const c=Array(1000).fill(0),a=Array(1000).fill(0),s=hotPos(H);
+  H.forEach((x,i)=>{a[x]++;if(i<FIT_N)c[x]++;});
+  return s.map((v,i)=>Math.round((c[i]*1e5+a[i]*100+v)*1e6));
+}
+const fitTop=H=>{const s=fitScore(H);return s.map((_,i)=>i).sort((a,b)=>s[b]-s[a]||a-b).slice(0,LOCK_N);};
+async function calcFit(k){
+  const sig=BACK[k].sig;if(FIT[k]?.sig===sig)return;
+  const X=at(k,allDraws).map(x=>+x[1]),set=fitTop(X),has=new Set(set),seen=X.slice(0,FIT_N),n=Math.min(FIT_N,X.length-1);
+  let next=0;
+  for(let i=0;i<n;i++){if(fitTop(X.slice(i+1)).includes(X[i]))next++;if(i%20===19)await new Promise(r=>setTimeout(r));}
+  FIT[k]={sig,set:set.map(x=>String(x).padStart(3,'0')),past:seen.filter(x=>has.has(x)).length,pastN:seen.length,uniq:new Set(seen).size,next,n};
+}
+function drawFit(){
+  const ok=k=>BACK[k]&&FIT[k]?.sig===BACK[k].sig;
+  $('bFit').innerHTML=Object.entries(LOTS).map(([k,l])=>{
+    const head=`<div class="box${l===LOT?' on':''}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2>`,f=FIT[k];
     if(!ok(k))return head+'<p>กำลังคำนวณ…</p></div>';
-    return head+BACK_SPANS.map(s=>{const r=WAY[k].ranks[0].slice(0,s),v=r.filter(x=>x<K).length;
-      return`<div class="big">${(v/r.length*100).toFixed(1)}% <small>ตรง ${v} จาก ${r.length} งวดล่าสุด</small></div>`;}).join('')+`<p>ถ้าสุ่มเลือก ${K} เลข จะตรงราว ${K/10}%</p></div>`;
+    const [lo,hi]=luckRange(f.n,LOCK_N/1000);
+    return head+`<div class="big">${(f.past/f.pastN*100).toFixed(1)}% <small>${f.past} จาก ${f.pastN} งวด</small></div><p>ตรงกับงวดที่ผ่านมา (เลือกหลังรู้ผลแล้ว)</p>
+    <div class="big">${(f.next/f.n*100).toFixed(1)}% <small>${f.next} จาก ${f.n} งวด</small></div><p>ตรงกับงวดถัดไปที่ยังไม่เห็นผล<br>สุ่มเลือก 300 เลขได้ราว 30% (ปกติ ${(lo/f.n*100).toFixed(0)} ถึง ${(hi/f.n*100).toFixed(0)}%)</p></div>`;
   }).join('');
-  const k=lotId();
-  if(!ok(k)){$('bNext'+K).innerHTML='<p>กำลังคำนวณ…</p>';return;}
-  const pay=rateOf(3),back=pay*K/1000,f=x=>Math.abs(x).toLocaleString('th-TH',{maximumFractionDigits:0}),win=pay-K;
-  $('bNext'+K).innerHTML=`<h2>${LOT.a} ${K} เลขสำหรับงวดหน้า</h2><p>เรียงจากเลขเด่นประจำหลักมากไปน้อย จากผลทุกงวดในฐานข้อมูล ปรับใหม่เองเมื่อบันทึกผลงวด</p>
-  <p>ซื้อเลขละ 1 บาท ลงทุนงวดละ ${K} บาท ถ้าจ่ายบาทละ ${f(pay)}: งวดที่ตรง${win<0?'ยังขาดทุน':'ได้กำไร'} ${f(win)} บาท งวดที่ไม่ตรงเสีย ${K} บาท ระยะยาวได้คืนเฉลี่ยราว ${f(back)} บาทต่องวด ${back<K?'จึงขาดทุน':back>K?'':'จึงเท่าทุน ไม่ได้กำไรเพิ่มจากการถูกบ่อยขึ้น'}</p>
-  <div class="bsw"><button class="mini" type="button" data-copy="${K}">คัดลอก ${K} เลข</button></div>
-  <details><summary>ดูครบ ${K} เลข</summary><div class="tnums">${WAY[k].next[0].slice(0,K).join(' ')}</div></details>`;
+  const k=lotId(),f=FIT[k];
+  if(!ok(k)){$('bNext').innerHTML='<p>กำลังคำนวณ…</p>';return;}
+  $('bNext').innerHTML=`<h2>${LOT.a} ชุด 300 เลข</h2><p>${f.pastN} งวดล่าสุดออก ${f.uniq} เลขที่ไม่ซ้ำกัน ${f.uniq<=LOCK_N?`ชุดนี้ใส่ครบทุกเลข${f.uniq<LOCK_N?` แล้วเติมอีก ${LOCK_N-f.uniq} เลขที่เคยออกบ่อย`:''}`:'ชุดนี้ใส่เลขที่ออกบ่อยก่อน'} ปรับใหม่เองเมื่อบันทึกผลงวด</p>
+  <p><b>ตัวเลขที่ใช้คาดงวดหน้าคือ ${(f.next/f.n*100).toFixed(1)}% ไม่ใช่ ${(f.past/f.pastN*100).toFixed(1)}%</b> วัดโดยสร้างชุดแบบเดียวกันจาก 300 งวดก่อนหน้าแต่ละงวด แล้วดูว่าตรงกับงวดนั้นไหม</p>
+  <div class="bsw"><button class="mini" type="button" id="bCopy">คัดลอก ${LOCK_N} เลข</button></div>
+  <details><summary>ดูครบ ${LOCK_N} เลข</summary><div class="tnums">${f.set.join(' ')}</div></details>`;
 }
-$('viewBack').addEventListener('click',async e=>{
-  const K=+e.target.dataset.copy;if(!K)return;
-  try{await navigator.clipboard.writeText(WAY[lotId()].next[0].slice(0,K).join(' '));e.target.textContent='คัดลอกแล้ว';}
-  catch{$('bNext'+K).querySelector('details').open=true;e.target.textContent='คัดลอกไม่ได้ เลือกเลขด้านล่างแทน';}
+$('bNext').addEventListener('click',async e=>{
+  if(e.target.id!=='bCopy')return;
+  try{await navigator.clipboard.writeText(FIT[lotId()].set.join(' '));e.target.textContent='คัดลอกแล้ว';}
+  catch{$('bNext').querySelector('details').open=true;e.target.textContent='คัดลอกไม่ได้ เลือกเลขด้านล่างแทน';}
 });
 function drawBack(){
-  drawWay();drawBig();
+  drawWay();drawFit();
   for(const span of BACK_SPANS)$('bSum'+span).innerHTML=Object.entries(LOTS).map(([k,l])=>{
     const b=BACK[k]&&backStat(BACK[k],span),on=l===LOT?' on':'';
     if(!b)return`<div class="box${on}" style="--lc:${LC[k]}"><h2>${l.flag} ${l.a}</h2><p>กำลังคำนวณ…</p></div>`;
