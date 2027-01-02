@@ -317,7 +317,7 @@ footer{text-align:center;font-size:10px;color:var(--text3);font-family:'JetBrain
 <!-- เทียบ 300 เลขของโปรแกรมกับผลจริงย้อนหลัง -->
 <section class="db" id="viewBack" hidden>
   <div class="box">
-    <h2>300 เลขที่โปรแกรมเลือก เทียบกับผลที่ออกจริง 300 งวดล่าสุด</h2>
+    <h2>300 เลขที่โปรแกรมเลือก เทียบกับผลที่ออกจริง 500 งวดล่าสุด</h2>
     <p>แต่ละงวด โปรแกรมเลือก 300 อันดับแรก (3 ตัวบน สูตร Balanced v3) จากผลก่อนหน้างวดนั้นเท่านั้น เหมือนเลือกไว้ก่อนหวยออก แล้วดูว่าเลขที่ออกจริงอยู่ใน 300 เลขนั้นไหม</p>
   </div>
   <div class="cards bsum" id="bSum"></div>
@@ -1816,7 +1816,7 @@ function showLot(){
 // ══════════════════════════════════════════════
 //  เทียบผลย้อนหลัง: 300 เลขจากผลก่อนหน้างวดนั้น กับเลขที่ออกจริง
 // ══════════════════════════════════════════════
-const BACK_N=300,BACK={};let backOnly=false,backRun=0;
+const BACK_N=500,BACK={};let backOnly=false,backRun=0;
 const backOn=()=>location.hash===LOT.back;
 async function calcBack(k){
   const A=at(k,allDraws),sig=JSON.stringify(A.slice(0,A.length-BASE_LEN[k]))+A.length;
@@ -1846,8 +1846,8 @@ function drawBack(){
   }).join('');
   const k=lotId(),b=BACK[k];
   if(!b){$('bBox').innerHTML=`<p>กำลังคำนวณ${LOT.a}…</p>`;return;}
-  const n=b.rows.length;
-  $('bBox').innerHTML=`<h2>${LOT.a}ทีละงวด</h2><p>งวดล่าสุดอยู่บนสุด แถวสีเขียวคืองวดที่ตรงกัน กดดูครบ 300 เลขของแต่ละงวดได้</p>
+  const n=b.rows.length,few=b.rows.filter(x=>x.pick.length<LOCK_N).length;
+  $('bBox').innerHTML=`<h2>${LOT.a}ทีละงวด</h2><p>งวดล่าสุดอยู่บนสุด แถวสีเขียวคืองวดที่ตรงกัน กดดูเลขทั้งหมดของแต่ละงวดได้${few?` · ${few} งวดแรก ๆ มีผลก่อนหน้าน้อย โปรแกรมจึงเลือกได้ไม่ถึง ${LOCK_N} เลข (น้อยสุด ${Math.min(...b.rows.map(x=>x.pick.length))} เลข)`:''}</p>
   <div class="bsw"><button class="mini" type="button" data-only="" aria-pressed="${!backOnly}">ทุกงวด (${n})</button><button class="mini" type="button" data-only="1" aria-pressed="${backOnly}">เฉพาะงวดที่ตรง (${b.hit})</button></div>
   <table><thead><tr><th>งวดวันที่</th><th>เลขที่โปรแกรมเลือก</th><th>ผลที่ออกจริง</th></tr></thead><tbody>${b.rows.map((x,i)=>backOnly&&!x.rank?'':`<tr class="${x.rank?'ok':''}"><td>${shortDate(x.d)}</td><td><details data-i="${i}"><summary>${x.pick.slice(0,3).join(' ')} … ดู ${x.pick.length} เลข</summary><div class="tnums"></div></details></td><td><b class="${x.rank?'':'no'}">${x.w}</b> ${x.rank?`<span class="hit">✓ ตรง อันดับ ${x.rank}</span>`:'<span style="white-space:nowrap">ไม่ตรง</span>'}</td></tr>`).join('')}</tbody></table>
   <p style="margin-top:14px">ถ้าเอาอันดับ 300 ตัวแรกของวันนี้ไปเทียบกับ ${n} งวดเดิม จะตรงถึง ${b.peek} งวด แต่ตัวเลขนี้สูงเกินจริง เพราะอันดับวันนี้รวมผลของงวดเหล่านั้นไว้แล้ว เหมือนเห็นคำตอบก่อนเลือก${LOT.approx?' · '+LOT.note:''}</p>`;
